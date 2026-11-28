@@ -2,23 +2,21 @@
 
 > **Canonical project record. Read before changing files.** This document owns current context, decisions, progress and handover. Source code, migrations and test evidence establish implementation truth; investigate discrepancies and update this record. The revised PDF is a design baseline, not a live progress tracker.
 
-Last updated: **2026-11-28 16:40 IST (Asia/Kolkata)**. Root: `/Users/ankit/Desktop/24`.
+Last updated: **2026-11-28 17:15 IST (Asia/Kolkata)**. Root: `/Users/ankit/Desktop/24`.
 
-### Final local-release checkpoint - 2026-11-28 16:40 IST
+### Final local-release checkpoint - 2026-11-28 17:15 IST
 
-**Time-box handoff: read this section, the task register, `AGENTS.md`, and `README.md` before editing.** User approved these *working interpretations*, not official rule validation:
+**Time-box handoff: read this section, the task register, `AGENTS.md`, and `README.md` before editing.** The user finalized these as the project's ideal deterministic interpretations. They are not organizer rulings or official score validation:
 
 - **R5:** When Degraded and Uncertain paths both reach a component, display **Degraded** as the strongest supported consequence and keep `uncertainty_any=true`. Preview 0.6 saves and displays a separate uncertain edge/source witness; a separate unsaved `illustrative-v1` analysis provides `possible_risk` and grounded actions.
 - **R2:** Treat `Schema incompatible` as the `Data` contract for **first-hop filtering only**. R3 propagates through all contract types on later hops. `config/workbook_mapping.json` and the current preview already implement this mapping.
-- These interpretations remain **organizer-unconfirmed**. `rule_status=unverified`; official benchmark mode must return 409. Do not present exploratory CSV, the public-rule preview, or manual practice checks as an official score. Ask organizers the two exact questions below if that becomes possible.
-- **Organizer R5 question:** If a component is reached by a Degraded path and an Uncertain path, which final label should "strongest path wins" produce? Is Uncertain ranked against Degraded, or reported separately?
-- **Organizer R2 question:** Does "Schema incompatible" in Changes correspond to the "Data" contract in Dependencies for first-hop filtering?
+- R2/R5 no longer require a project decision or organizer question. `rule_status=unverified` and official benchmark mode must still return 409 because no organizer answer key/expected-output validation is available. Do not present exploratory CSV, the public-rule preview, or manual practice checks as an official score or organizer-approved interpretation.
 
 The ignored `.env` contains Supabase Session pooler admin/runtime URLs and default dataset/rule IDs. Admin and restricted runtime roles connected over TLS. The private `impactlens` migration is applied; `anon` and `authenticated` lack schema USAGE, and runtime cannot INSERT/UPDATE/DELETE components. The official public workbook is published once as immutable snapshot `27a50c82-0626-50ad-87b3-46d7a6c925fe`: 60 components, 107 dependency edges, 819 source rows, 36 practice changes. Reimport returns `created:false`. The runtime can read and save simulation runs.
 
 FastAPI now serves dataset/rule/graph/practice/evidence reads, actual readiness, typed exploratory simulation, saved-run retrieval and honestly labeled exploratory CSV export. First save is 201, replay 200; a conflicting idempotency key returns 409 and simultaneous retries produce one insert. Live smoke verifies idempotent POST, GET replay, evidence fields and benchmark 409. React includes change form, Cytoscape graph, accessible result table, explanation pane, telemetry gap view and run-hash reload. Submit, graph/table/filter, saved reload, keyboard selection and retryable error flows were verified in browsers; TypeScript/Vite build and lint pass. The admin password was pasted in chat: rotate it in Supabase and replace `IMPORT_DATABASE_URL` in ignored `.env` before sharing/deploying. Do not copy credentials into this file.
 
-Public rule assumptions A1/A2 remain unverified; official benchmark mode stays disabled. Live old-dataset-version isolation passed using a deterministic disposable workbook variant. Preview 0.6 records alternative uncertain paths. A separate, unsaved `illustrative-v1` engine returns possible/known consequence, source-backed evidence and grounded actions through its typed endpoint. The browser reloads historical runs with their pinned graph/rules and original change fields; editing a proposal clears stale results. Keyboard result selection and saved-run error handling passed in an isolated Chrome Guest session. The accepted release is local and loopback-only; external hosting is excluded because no access gate exists. Local engine/API latency and the one-process demo are recorded in docs/evaluation.md; docs/architecture.md, docs/demo.md and docs/submission.md provide the final runbook. No background agent runs.
+Public rule interpretations A1/A2 are project-final under the user's ideal-policy decision; official benchmark accuracy remains unverified and benchmark mode stays disabled without organizer expected outputs. Live old-dataset-version isolation passed using a deterministic disposable workbook variant. Preview 0.6 records alternative uncertain paths. A separate, unsaved `illustrative-v1` engine returns possible/known consequence, source-backed evidence and grounded actions through its typed endpoint. The browser reloads historical runs with their pinned graph/rules and original change fields; editing a proposal clears stale results. Keyboard result selection and saved-run error handling passed in an isolated Chrome Guest session. The accepted release is local and loopback-only; external hosting is excluded because no access gate exists. Local engine/API latency and the one-process demo are recorded in docs/evaluation.md; docs/architecture.md, docs/demo.md and docs/submission.md provide the final runbook. No background agent runs.
 
 Release checkpoint: API-02 now enforces configurable 5,000-node/20,000-edge limits before either policy traversal. The result table has an assistive caption, explicit pressed/selection state, an explanation target and polite update region; empty filters announce status. Focused backend tests, Ruff and the Vite build pass. External hosting is deliberately excluded from this local hackathon release because no access gate is implemented and the exposed admin credential still requires user rotation.
 
@@ -28,25 +26,25 @@ The clean retry used available CPython 3.12.12 because the machine's uv installa
 
 ## 1. Current checkpoint - read this first
 
-- **Last accepted work:** through FINAL-01 for the local release, including API limits, browser accessibility/errors, clean install/fallback, documentation and full regression. Owner: Codex (single agent); no background worker runs.
+- **Last accepted work:** POL-01 and FINAL-01 for the local release, including the user-final ideal R2/R5 decision, API limits, browser accessibility/errors, clean install/fallback, documentation and full regression. Owner: Codex (single agent); no background worker runs.
 - **Actual state:** private Supabase snapshot and restricted runtime role; FastAPI read/simulate/save/retrieve/export routes; deterministic MultiDiGraph, public-rule preview and separate unsaved illustrative state engine; React change form, Cytoscape graph, accessible results and evidence views. Historical replay is pinned. The accepted package is a one-process loopback demo; hosted authentication and official benchmark mode are absent by design.
 - **Verification:** 63 application tests and 18 illustrative reference tests passed; TypeScript/Vite production build, Ruff, workbook audit, live Supabase smoke, clean credential-free install/startup, browser keyboard/error acceptance, CH001/CH003/CH009 flows and second-snapshot isolation passed. Final live replay measured 467.51 ms p50 / 686.66 ms p95 over five samples; pure engine p50/p95 was 0.04/0.04 ms. Details and scope limits are in `docs/evaluation.md`.
 - **User constraints:** three team members, 22 build hours, Supabase persistence, deterministic graph, no automatic delegation or external deployment. Supabase configuration was subsequently supplied and connectivity verified.
 - **Public workbook:** present and unchanged. Measured 60 components, 107 dependencies, 600 telemetry rows, 36 practice changes, 6 rules, 819 source records. Exact mapping in `config/workbook_mapping.json` supersedes PDF assumptions.
-- **Remaining interpretations:** user approved provisional R5 `High > Degraded > Uncertain`, with uncertainty separately retained, and R2 `Schema incompatible` -> `Data` on first hop. Organizer confirmation is still pending; benchmark remains disabled.
-- **In Progress:** POL-01 awaits organizer confirmation; FINAL-02 awaits the three humans' timed rehearsal. FINAL-03 is Pending until that rehearsal and the organizer's submission destination are available. All locally executable implementation/release tasks are accepted. No background agent is running.
+- **Final project interpretations:** R5 uses `High > Degraded > Uncertain` for the displayed supported consequence while retaining uncertainty separately; R2 maps `Schema incompatible` to `Data` on the first hop. The user directed the project to use these ideal interpretations. Benchmark remains disabled only because no official answer-key/expected-output validation is available.
+- **In Progress:** FINAL-02 awaits the three humans' timed rehearsal. FINAL-03 is Pending until that rehearsal and the organizer's submission destination are available. All locally executable implementation/release tasks, including POL-01, are accepted. No background agent is running.
 - **Git:** the frozen release checkpoint is committed locally on `master`; use `git log -1` for its hash. Ignored `.env`, virtualenv, node_modules, dist and work scratch are excluded. Source workbook/PDF/ZIP/reference files are preserved. No remote push, external deployment or submission was authorized.
-- **Current task owner:** team members own the final timed rehearsal and credential rotation; the organizers own the R2/R5 clarification and submission destination.
-- **Exact next action:** replace Member A/B/C with actual names in `docs/submission.md`, rotate the exposed Supabase admin password, rehearse `docs/demo.md` with all three members, and ask the two organizer questions. Enable benchmark mode only after confirmed rules and answer-key validation.
+- **Current task owner:** team members own the final timed rehearsal and credential rotation; the organizers own only the submission destination and any official scoring/expected-output release.
+- **Exact next action:** replace Member A/B/C with actual names in `docs/submission.md`, rotate the exposed Supabase admin password, and rehearse `docs/demo.md` with all three members. Enable benchmark mode only after official expected-output validation; do not reopen R2/R5 unless an organizer later publishes contradictory rules.
 - **Startup/recovery:** follow `README.md` and `docs/demo.md`. Use the ignored `.env` already present; never print or commit it. Readiness queries the live database and selected snapshot. The prior local server may need restarting. Keep both processes loopback-only until hosted access controls are added. The Supabase admin password was exposed in chat: user must rotate it and update `IMPORT_DATABASE_URL` directly in `.env` before sharing/deploying.
 
 ### Progress calculation
 
 Completion is **unweighted accepted task count**, not elapsed time, effort, code coverage or production readiness. Only Completed tasks count; Pending, In Progress and Blocked count as zero. Recompute whenever task scope or status changes.
 
-- **Overall registered work:** **33/36 Completed = 91.7%**; 2 In Progress, 1 Pending, 0 Blocked.
+- **Overall registered work:** **34/36 Completed = 94.4%**; 1 In Progress, 1 Pending, 0 Blocked.
 - **Planning/reference/context baseline:** **4/4 Completed = 100.0%**.
-- **Application MVP:** **29/32 Completed = 90.6%**. Existing reference code is not counted as an implemented application feature.
+- **Application MVP:** **30/32 Completed = 93.8%**. Existing reference code is not counted as an implemented application feature.
 - Optional stretch ideas are excluded from this denominator until explicitly added as tasks. The 22-hour schedule is a planning budget; elapsed team build time is not tracked by these task percentages.
 
 | Phase | Window / owner | Completed / tasks | Progress |
@@ -56,7 +54,7 @@ Completion is **unweighted accepted task count**, not elapsed time, effort, code
 | P1: initialization | H1-2 / all | 2/2 | 100.0% |
 | P2: database and ingestion | H2-5 / A | 4/4 | 100.0% |
 | P3: graph and discovery | H2-5 / B | 3/3 | 100.0% |
-| P4: risk and evidence | H5-8 / B | 2/3 | 66.7% |
+| P4: risk and evidence | H5-8 / B | 3/3 | 100.0% |
 | P5: backend API | H5-10 / A | 3/3 | 100.0% |
 | P6: frontend | H2-10 / C | 3/3 | 100.0% |
 | P7: explanations and integration | H8-12 / B, then all | 2/2 | 100.0% |
@@ -188,7 +186,7 @@ Current routes include `/api/v1/health/live`, `/api/v1/health/ready`, `/api/v1/s
 | POST /simulations | Exact dataset/rule IDs, component_id, mode and typed change; optional Idempotency-Key (otherwise a deterministic request/engine key). 201 after save; 200 same-key same-request replay. |
 | POST /illustrative-preview | Separate typed, unsaved `illustrative-v1` analysis pinned to dataset ID; returns known/possible consequence, evidence, paths, explanations and deduplicated checks. Never benchmark output. |
 | GET /simulations/{id} | Exact saved result; do not rerun against a newer graph. |
-| GET /simulations/{id}/export | Current CSV is explicitly exploratory/unverified; official benchmark export remains gated on organizer rule confirmation. |
+| GET /simulations/{id}/export | Current CSV is explicitly exploratory/unverified; official benchmark export remains gated on official expected-output validation. |
 | GET /health/live; GET /health/ready | Process check; DB and selected dataset/rules readiness. No secret leakage. |
 
 Request: `dataset_id`, `rule_set_id`, `component_id`, `mode`, `change={type, contract_key?, description?}`. Current saved response pins run/snapshot/rules/engine/schema versions, changed component, counts, impacts, warnings and analysis status. Public preview 0.6 includes risk labels, `known_risk`, uncertainty flags, main and alternative uncertain edge/source witnesses. Separate unsaved `illustrative-v1` returns `possible_risk`, ordinal evidence and grounded actions. Graph edge IDs are not display names.
@@ -239,7 +237,7 @@ requirements.lock, pyproject.toml   Python dependencies
 docs/evaluation.md, architecture.md, demo.md  evidence, actual architecture and walkthrough
 ```
 
-Remaining human/external actions: organizer rule interpretations, team rehearsal, credential rotation and final submission. `backend/engine/analyse.py` and `explain.py` implement the separate illustrative policy and grounded actions; preview 0.6 has an alternative uncertain witness. Current verification is in ignored `work/validation`. Do not recreate a second live progress file.
+Remaining human/external actions: team rehearsal, credential rotation and final submission. R2/R5 are final project decisions; official expected-output validation remains unavailable. `backend/engine/analyse.py` and `explain.py` implement the separate illustrative policy and grounded actions; preview 0.6 has an alternative uncertain witness. Current verification is in ignored `work/validation`. Do not recreate a second live progress file.
 
 Preserve original source/reference artifacts. Keep intermediates in work/ and final shareable artifacts in outputs/. PROJECT.md remains the only live context/handover document.
 
@@ -291,7 +289,7 @@ Allowed statuses: **Pending, In Progress, Completed, Blocked**. Each row specifi
 
 | ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
 |---|---|---|---|---|---|---|
-| POL-01 | Compile and validate official risk adapter | In Progress | MAP-01; organizer interpretation confirmation pending | Exact public labels/transitions/aggregation/exclusions mapped; unsupported cases rejected; source rule IDs retained | backend/engine/policy.py; fixtures/ | R1-R6 preview tested incl. 2 manual traces and 36 bounded-witness checks. User chose provisional R5 Degraded over Uncertain with separate uncertainty flag, and R2 Schema incompatible -> Data on first hop; organizer confirmation absent, rule_status unverified, benchmark disabled. |
+| POL-01 | Compile and validate public-rule adapter under the project interpretation | Completed | MAP-01; user-final ideal R2/R5 interpretation | Exact public labels/transitions/aggregation/exclusions mapped; unsupported cases rejected; source rule IDs retained | backend/engine/policy.py; fixtures/ | R1-R6 preview tested with 2 manual traces and 36 bounded-witness checks. User finalized R5 Degraded over an Uncertain alternative with uncertainty retained separately, and R2 Schema incompatible -> Data on the first hop. Adapter behavior is accepted; `rule_status` remains unverified and benchmark disabled only because organizer expected outputs are unavailable. |
 | POL-02 | Integrate explicit exploratory state engine | Completed | GRAPH-02, SPEC-01, REF-02 | Alternate risk paths preserved; admitted depth separate; scope sentinel normalized; deterministic state/witness selection | backend/engine/analyse.py; backend/tests/test_exploratory_analysis.py | Pure bounded-state `illustrative-v1` engine and typed unsaved API route integrated separately from public preview. Known/possible risk, first-hop missing scope, cycles and deterministic witnesses pass 8 focused cases; 57 app tests, Ruff, live endpoint/OpenAPI pass; no run writes and benchmark 409. |
 | CONF-01 | Derive evidence tiers and uncertainty flags | Completed | DISC-01, POL-02 | Source grades/provenance produce explainable ordinal tiers; high consequence survives weak evidence; unavailable freshness/conflict inputs are stated unknown | backend/engine/evidence.py; backend/tests/test_evidence.py | Missing source rows reduce tier to UNKNOWN, telemetry-only support caps at MEDIUM, weakest edge determines path tier without lowering consequence. Reasons cite source rows. Freshness unknown without as-of, conflicts not assessed without independent source. 58 tests, Ruff and live 22-impact check pass. |
 
@@ -378,7 +376,7 @@ Run `.venv/bin/python -m pytest -q`, `npm --prefix frontend run build`, `.venv/b
 
 | ID | Finding / impact | Resolution owner / state |
 |---|---|---|
-| GAP-01 | Workbook is supplied/mapped; user approved provisional R5/R2 semantics, but organizers have not confirmed them. | POL-01 preview stays unverified; benchmark disabled until organizer confirmation. |
+| GAP-01 | Workbook is supplied/mapped and the user finalized ideal R5/R2 semantics; organizer expected outputs/answer keys are unavailable. | POL-01 is accepted under the project interpretation. Keep `rule_status=unverified` and benchmark disabled until official expected-output validation; do not claim organizer approval. |
 | GAP-02 | Supabase connection and private-schema grants passed; admin password was exposed in chat. | User must rotate admin password and update ignored `.env` before sharing or deployment. |
 | GAP-03 | Legacy missing-scope sentinel needed normalization. | Canonical None/blank/* normalization tested; migration uses NULL; live import/read path verified. |
 | GAP-04 | Separate illustrative possible-risk, evidence-tier and grounded-action engine is complete. Dataset has no authoritative as-of date or independent conflict source. | Freshness remains unknown and conflicts not assessed; never fabricate percentages. Public preview remains separate/unverified. |
@@ -407,13 +405,15 @@ Backend schemas/parser/graph/public policy/evidence/settings/repository/publishe
 | DEC-10: official and exploratory policies isolated | Missing workbook must not be hidden by presenting a made-up formula as the benchmark. |
 | DEC-11: source-backed uncertainty view as optional feature | More feasible and defensible than learned outage prediction or hardcoded mitigation improvements. |
 | DEC-12: root PROJECT.md is the living handover | Explicit user request. Existing PDF remains a reference snapshot; future code changes must update this file immediately. |
-| DEC-13: provisional R5/R2 handling | User chose Degraded as the supported label when a separate Uncertain path exists, while retaining uncertainty; Schema incompatible maps to Data only for first-hop filtering. These are working interpretations, not organizer rulings. Keep `rule_status=unverified` and benchmark 409. |
+| DEC-13: final project R5/R2 handling | User directed the project to use the ideal interpretation: Degraded is the supported label when a separate Uncertain path exists while uncertainty remains visible; Schema incompatible maps to Data only for first-hop filtering. This closes the project ambiguity but is not an organizer ruling. Keep `rule_status=unverified` and benchmark 409 until official expected-output validation. |
 
 Coding conventions: typed schemas; stable IDs; pure graph/policy/evidence functions without SQL/env/HTTP; parameterized queries in one repository boundary; deterministic ordering; UTC stored timestamps and explicit source timezone handling; user-facing timestamps in IST; no silent enum coercion or fabricated missing values. Small modules and meaningful tests; preserve functionality and avoid unrelated refactors.
 
 Ask the user before a **major unapproved architecture/scope change** (e.g. database replacement, multi-tenancy, changing direction semantics or adding paid external dependencies). Routine choices inside the recorded design do not require repeated confirmation. Do not treat a future-agent handover as permission to deploy externally or implement unrelated features.
 
 ### Attempts, corrections and recoverable failures
+
+- 2026-11-28 17:14 IST: a redundant focused-test command referenced removed `test_direction.py` and `test_propagation.py` filenames and collected no tests. The actual modules are `test_graph_policy.py`, `test_exploratory_analysis.py` and `test_evidence.py`; the corrected focused run passed 37/37, and the full suite passed 63/63.
 
 - Prior PDF workflow attempted `fitz`/PyMuPDF; bundled Python lacked it (`ModuleNotFoundError`). Used pypdf for extraction and pypdfium2 for rendering. Do not repeat installation attempts merely to inspect these PDFs.
 - Initial algorithm tests covered 15 toy cases. Review found policy-excluded shortcuts could misclassify direct/indirect depth; added contract exclusion/scope tests and separate admitted depth. Current 18-case reference passes.
@@ -436,10 +436,10 @@ Ask the user before a **major unapproved architecture/scope change** (e.g. datab
 
 ## 9. Agent handover and recovery
 
-- **Accepted checkpoint:** 33/36 total tasks and 29/32 application tasks Completed. Implementation, local packaging, evaluation and final regression are accepted. Do not re-scaffold, publish duplicate snapshots, regenerate the PDF or add features after freeze.
-- **Owner/state:** no background worker runs. POL-01 and FINAL-02 are In Progress for external/human input; FINAL-03 is Pending. These are the only remaining registered tasks.
-- **Immediate work:** rotate the exposed admin password, replace Member A/B/C with real names, conduct the three-person eight-minute rehearsal, obtain organizer R2/R5 answers and fill organizer submission links. No code change is required unless rehearsal finds a blocker.
-- **Rule boundary:** user-approved working R5 gives Degraded over an Uncertain alternative while keeping `uncertainty_any=true`; R2 maps Schema incompatible to Data only at the first hop. Preview 0.6 includes separate uncertain edge/source witness. Illustrative `possible_risk` is available only through the unsaved `illustrative-v1` endpoint. Organizers have not confirmed A1/A2, so benchmark stays 409. Exact source mapping is `config/workbook_mapping.json`.
+- **Accepted checkpoint:** 34/36 total tasks and 30/32 application tasks Completed. Implementation, local packaging, evaluation, the user-final R2/R5 policy decision and final regression are accepted. Do not re-scaffold, publish duplicate snapshots, regenerate the PDF or add features after freeze.
+- **Owner/state:** no background worker runs. FINAL-02 is In Progress for human rehearsal; FINAL-03 is Pending. These are the only remaining registered tasks.
+- **Immediate work:** rotate the exposed admin password, replace Member A/B/C with real names, conduct the three-person eight-minute rehearsal and fill organizer submission links. No R2/R5 clarification request or code change is required unless an organizer publishes contradictory rules or rehearsal finds a blocker.
+- **Rule boundary:** user-final ideal R5 gives Degraded over an Uncertain alternative while keeping `uncertainty_any=true`; R2 maps Schema incompatible to Data only at the first hop. Preview 0.6 includes a separate uncertain edge/source witness. Illustrative `possible_risk` is available only through the unsaved `illustrative-v1` endpoint. The choice is project-final but not organizer-validated, so benchmark stays 409 until official expected-output validation. Exact source mapping is `config/workbook_mapping.json`.
 - **Useful code:** `backend/ingest.py` parser, `backend/publish.py` publisher, `backend/repository.py` gateway, `backend/engine/`, `backend/main.py`, `frontend/src/App.tsx`, `scripts/check_project.py`, and `docs/{evaluation,demo,submission}.md`.
 - **Verification/recovery:** final suite: 63 app tests, 18 reference tests, Vite build, Ruff, workbook audit, live Supabase smoke, clean credential-free install/startup, Chrome keyboard/error acceptance and targeted secret scans. `scripts/check_snapshot_isolation.py` passed twice earlier. Follow `README.md`; one-process local demo is `http://127.0.0.1:8000/`. All task-created servers and the isolated Guest window were stopped. `scripts/check_project.py` validates the record.
 - **Secrets/security:** ignored `.env` contains URLs and selected IDs. Never print or commit credentials. The user must rotate the pasted Supabase admin password and replace `IMPORT_DATABASE_URL` in `.env` before sharing/deployment. Keep loopback binding until hosted authentication/access controls are built.
@@ -451,6 +451,7 @@ Times are IST. Entries below are historical checkpoints; Section 1 and Section 9
 
 | Date/time | Task | Changes / affected files | Verification | Remaining issue / next action |
 |---|---|---|---|---|
+| 2026-11-28 17:15 | POL-01 | User finalized the ideal R2/R5 interpretations; updated canonical mapping language, UI/docs/handover, and removed organizer clarification as a project blocker. | Adapter behavior already matched the decision; 37 focused tests and 63 full tests passed, plus Ruff, frontend lint/build, mapping JSON, project consistency and diff checks. | Benchmark remains disabled without official expected-output validation; human rehearsal, names, password rotation and submission links remain. |
 | 2026-11-28 16:40 | API-02 / TEST-03 / EVAL-01 / REL-01-03 / FINAL-01 | Added graph limits and assistive table semantics; completed clean install/fallback, browser keyboard/error acceptance, final docs/checklist and feature freeze. | 63 tests, Ruff, Vite build, workbook audit, 18 reference checks, live Supabase smoke, current latency replay, isolated Chrome Guest flow, project check and secret scans. | Human rehearsal/names/password rotation/submission links and organizer R2/R5 confirmation remain. |
 | 2026-11-28 16:30 | TEST-01 | Added illustrative parallel-contract/direction and known-versus-uncertain diamond cases; accepted engine edge-case coverage across both policies. | 35 focused tests, 62 full app tests, Ruff and diff check passed; docs/evaluation.md records scope. | TEST-03 keyboard/error acceptance remains; benchmark interpretations unverified. |
 | 2026-11-28 16:28 | TEST-03 / TEST-01 | Closed a follow-up Safari test when the active window switched to an unrelated page; stopped its temporary server. Marked independent TEST-01 engine coverage review In Progress. | No UI input sent to the unrelated page; `9ded40d` was committed clean with 60 tests, Ruff, Vite build, project check and staged/bundle secret scans. | Verify engine acceptance; retry keyboard/error browser flow later without changing the user's active window. |

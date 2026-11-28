@@ -32,7 +32,7 @@ Evidence derivation is deliberately conservative: Confirmed/Observed/Inferred/mi
 
 ## Mixed-path uncertainty witness — 28 November 2026, 15:27 IST
 
-Public preview engine `public-preview-0.6` now writes result schema 4 with optional `uncertain_edge_path` and `uncertain_source_ids`. This records an admitted uncertain path separately from the strongest risk witness. It preserves the user-approved working R5 display policy without claiming organizer confirmation. When both paths exist, the supported Degraded label remains visible and `uncertainty_any=true`.
+Public preview engine `public-preview-0.6` now writes result schema 4 with optional `uncertain_edge_path` and `uncertain_source_ids`. This records an admitted uncertain path separately from the strongest risk witness. It implements the user-final ideal R5 display policy without claiming organizer approval. When both paths exist, the supported Degraded label remains visible and `uncertainty_any=true`.
 
 On the public workbook, CH009 reaches S011 through a Degraded witness `L008 → L018` and an uncertain alternative `L008 → L029 → L017`. A live Supabase POST saved this result; GET replay and exploratory CSV retained the alternative path/source IDs. In the browser, selecting commerce-gateway displayed Degraded, the uncertainty flag, both witness paths and uncertain source rows. A previously stored schema-3 run still loaded, with empty optional alternative-witness fields. Full Python suite: 49 passed; Ruff and Vite production build passed. The preview remains unverified, and this does not complete the dedicated exploratory policy or confidence engine.
 
@@ -85,10 +85,10 @@ Strongly connected cycle groups: S032/S037 and S042/S047. The graph uses bounded
 - R5: weakest link per path, strongest path across alternatives, root High, cycles terminate.
 - R6: simulated exposure is not a guaranteed outage.
 
-| Interpretation | Current preview choice | Remaining confirmation |
+| Interpretation | Current preview choice | Validation status |
 |---|---|---|
-| R5 does not explicitly compare Uncertain with Degraded | User-approved working display: High > Degraded > Uncertain, with uncertain alternative retained separately | Organizer definition needed before official validation |
-| Changes says Schema incompatible; R2 says Data | User-approved working map: Schema incompatible selects Data on the first hop only | Organizer confirmation needed |
+| R5 does not explicitly compare Uncertain with Degraded | User-final ideal display: High > Degraded > Uncertain, with uncertain alternative retained separately | Project decision complete; not an organizer ruling or answer-key validation |
+| Changes says Schema incompatible; R2 says Data | User-final ideal map: Schema incompatible selects Data on the first hop only | Project decision complete; not an organizer ruling or answer-key validation |
 | Root output/counts | Include root High at depth 0; downstream direct/indirect counts exclude root | Total/risk counts explicitly include root to avoid ambiguity |
 | Missing scope | `None`, blank and legacy `*` normalize to null | Public preview refuses unknown contract/evidence; no invented contract |
 | Returning to root through a cycle | Root stays High and is not re-expanded | Prevent a cycle from bypassing the first-hop contract filter |
@@ -115,6 +115,6 @@ These traces are independently written fixtures in `fixtures/public_rule_cases.j
 
 Recorded environment: Python 3.12.14, Node 26.12.0, npm 11.20.0, FastAPI 0.165.0, NetworkX 3.7, openpyxl 3.1.5, React 19.3.1, TypeScript 7.0.2, Vite 8.4.0. Follow existing locks rather than upgrading during the build.
 
-Still not verified: official benchmark export or accuracy, organizer confirmation of R2/R5, hosted access controls, and the three humans' final timed rehearsal. Ordinal evidence is implemented; freshness remains explicitly unknown because the source has no authoritative as-of date.
+Still not verified: official benchmark export or accuracy, organizer expected-output validation, hosted access controls, and the three humans' final timed rehearsal. R2/R5 are final project interpretations, not organizer rulings. Ordinal evidence is implemented; freshness remains explicitly unknown because the source has no authoritative as-of date.
 
 Implementation references checked: [NetworkX MultiDiGraph](https://networkx.org/documentation/stable/reference/classes/multidigraph.html), [Pydantic models](https://docs.pydantic.dev/latest/concepts/models/), [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/).

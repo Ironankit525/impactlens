@@ -24,7 +24,7 @@ All three members should be able to state the boundary: ImpactLens simulates tec
 - [x] Local Git checkpoints; ignored credentials, virtualenv, build output and caches
 - [ ] Replace Member A/B/C with actual team names
 - [ ] Rotate the Supabase admin password that was exposed in chat and update ignored `.env`
-- [ ] Obtain organizer answers for R2/R5 before enabling or claiming official benchmark mode
+- [x] Finalize the project's ideal R2/R5 interpretations; keep benchmark disabled without official expected-output validation
 - [ ] Add the event-provided repository/video/form links when the organizers supply them
 
 ## Release verification
@@ -52,7 +52,7 @@ Expected local demo facts: readiness 200 with the configured runtime role; 60 co
 - Live Supabase persistence through a restricted backend role
 - Local engineering latency and public practice-case invariants documented in `docs/evaluation.md`
 
-Do not claim an official accuracy score, held-out performance, outage probability, production readiness or organizer confirmation of the provisional R2/R5 interpretations.
+Do not claim an official accuracy score, held-out performance, outage probability, production readiness or organizer approval of the project-final R2/R5 interpretations.
 
 ## Go/no-go before presenting
 

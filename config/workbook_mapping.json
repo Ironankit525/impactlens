@@ -121,8 +121,8 @@
   },
   "missing_scope": "None, empty string and legacy * normalize to null; null is not a real contract and blocks public-rule preview",
   "assumptions": {
-    "A1": "R5 does not explicitly rank Uncertain versus Degraded. Preview assumes High > Degraded > Uncertain; organizer confirmation is pending.",
-    "A2": "Changes uses Schema incompatible while R2 lists Data. Preview maps Schema incompatible to Data; organizer confirmation is pending.",
+    "A1": "Project-final ideal interpretation: display High > Degraded > Uncertain while retaining uncertainty separately. This is user-authorized, not an organizer ruling or official score validation.",
+    "A2": "Project-final ideal interpretation: Schema incompatible maps to Data for first-hop filtering only. This is user-authorized, not an organizer ruling or official score validation.",
     "A3": "Root High is returned at depth 0. Downstream counts exclude root; total and risk-label counts include it.",
     "A4": "Telemetry provides component pairs without contract type. It remains evidence only and does not modify benchmark topology or R4 evidence labels.",
     "A5": "No dataset as-of is declared. ISO local timestamps are interpreted as IST as stated by Readme; no synthetic present-day freshness score."

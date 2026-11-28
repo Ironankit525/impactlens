@@ -64,7 +64,7 @@ For an opt-in live dataset-version isolation check, run `.venv/bin/python -m scr
 
 Use `.venv/bin/python -m scripts.benchmark --runs 10 --output work/validation/latency.json` to measure pure graph computation and saved-run API replay against the live database. On this machine, a 4-connection pool measured 0.49 s p50 / 0.71 s p95 for the live API replay; this is local engineering evidence, not an official score.
 
-Known limits: the user-approved working R5 order and first-hop Schema-incompatible-to-Data mapping still need organizer confirmation. The public preview records an uncertain alternative witness separately from its displayed consequence. The separate illustrative endpoint reports possible and known consequence plus ordinal source evidence; freshness remains unknown because the workbook has no authoritative as-of date. Both policies remain unverified and no held-out answer file was used. Official benchmark export and hosted authentication are intentionally unavailable.
+Known limits: the user finalized the ideal R5 order and first-hop Schema-incompatible-to-Data mapping as the project's deterministic interpretations. The public preview records an uncertain alternative witness separately from its displayed consequence. The separate illustrative endpoint reports possible and known consequence plus ordinal source evidence; freshness remains unknown because the workbook has no authoritative as-of date. These choices are not organizer rulings, both policies remain officially unverified, and no held-out answer file was used. Official benchmark export and hosted authentication are intentionally unavailable.
 
 ## Team and disclosure
 

@@ -17,7 +17,7 @@ flowchart LR
   X --> A
 ```
 
-The workbook has explicit `provider_id` and `consumer_id`; edges run **provider → consumer** for impact. `MultiDiGraph` keeps parallel edges distinct by `edge_id`. A change filters the first hop by contract for incompatible changes, then traverses downstream edges without enumerating every simple path. A finite `(component, risk tier)` state set terminates cycles. Root is included as High; downstream counts exclude root. Risk uses the public R1–R6 preview with two **unverified** interpretations: High > Degraded > Uncertain and Schema incompatible → Data. Official benchmark mode returns 409 until organizer clarification.
+The workbook has explicit `provider_id` and `consumer_id`; edges run **provider → consumer** for impact. `MultiDiGraph` keeps parallel edges distinct by `edge_id`. A change filters the first hop by contract for incompatible changes, then traverses downstream edges without enumerating every simple path. A finite `(component, risk tier)` state set terminates cycles. Root is included as High; downstream counts exclude root. Risk uses the public R1–R6 preview with two user-final ideal interpretations: High > Degraded > Uncertain with uncertainty reported separately, and Schema incompatible → Data on the first hop. These are project decisions, not organizer rulings. Official benchmark mode returns 409 until official expected-output validation is available.
 
 The public preview outputs a strongest risk witness, shortest admitted path and separate uncertain alternative. It keeps `risk_label`, `known_risk`, `uncertainty_any` and ordinal `evidence_strength` separate; none is a failure probability. The witnesses list edge IDs and source rows. Telemetry is compared with declared pairs only in the evidence-gap view; it does not create benchmark edges or strengthen R4 evidence.
 
@@ -35,7 +35,7 @@ This project uses Supabase Postgres, FastAPI/Pydantic/psycopg, NetworkX, openpyx
 
 ## Known limits
 
-- Public benchmark answers and held-out changes are unavailable. A1/A2 rule interpretation remains unverified.
+- Public benchmark answers and held-out changes are unavailable. A1/A2 are finalized for this project but are not organizer-validated.
 - The current simulation intake is component/change/contract plus optional description. It does not execute pasted code or predict real outages.
 - Telemetry has no contract type and no declared as-of date; no freshness percentage or inferred hard coupling is claimed.
 - The current UI is a single dataset workspace. Controlled two-snapshot isolation, keyboard result selection, retryable saved-run errors and a credential-free startup fallback passed. Hosted authentication is not implemented, so the release stays loopback-only.

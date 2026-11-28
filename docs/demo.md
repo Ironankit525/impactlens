@@ -31,13 +31,13 @@ Use a manual unavailable change on a component not shown in the first demo. Expl
 
 ### 6:00-8:00 — evidence, differentiation and questions (Members B/A)
 
-Show source rows, ordinal evidence and an uncertain alternative if available. Explain that telemetry gaps are review candidates and do not silently create benchmark topology. Close with the two organizer questions about R5 ordering and Schema-incompatible/Data mapping; benchmark mode remains disabled until those are confirmed.
+Show source rows, ordinal evidence and an uncertain alternative if available. Explain that telemetry gaps are review candidates and do not silently create benchmark topology. State the project-final ideal policy: Degraded remains the supported consequence when a separate Uncertain path exists, uncertainty stays visible, and Schema incompatible maps to Data only on the first hop. Benchmark mode remains disabled because official expected outputs are unavailable.
 
 ## Judge questions
 
 - **Why this differs from outage prediction:** it simulates possible technical exposure before a change, with inspectable paths and source evidence. It does not estimate failure probability.
 - **Why no code sandbox:** PS-04 supplies component/dependency/change data. A code diff parser could later suggest a component and contract, but the impact engine needs a reviewed change event; it should not execute arbitrary code.
 - **How incomplete maps are handled:** unknown/inferred declared edges keep uncertainty visible; telemetry gaps are review candidates. Missing contract scope blocks the public-rule preview instead of inventing a contract.
-- **Why benchmark mode is disabled:** public R5 and Schema/Data wording leave two interpretations unresolved; the UI and export label results exploratory rather than claim an official score.
+- **Why benchmark mode is disabled:** the project owner finalized the ideal R5 and Schema/Data interpretations, but no organizer answer key or expected-output validation is available. The UI and export therefore remain exploratory rather than claim an official score.
 
 The exposed admin database password must be rotated in Supabase and updated in ignored `.env` before sharing credentials. Do not paste a replacement into chat or a repository file.

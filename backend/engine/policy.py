@@ -12,9 +12,9 @@ LABEL = {rank: label for label, rank in RANK.items()}
 EVIDENCE = {"Inferred": 1, "Observed": 2, "Confirmed": 3}
 EVIDENCE_LABEL = {0: "None", 1: "Weak", 2: "Medium", 3: "Strong"}
 ASSUMPTIONS = (
-    "Unverified interpretation: High > Degraded > Uncertain for weakest-link/strongest-path ranking.",
-    "Unverified interpretation: Schema incompatible maps to the Data contract type.",
-    "Public-rule interpretation remains unverified against organizer answer keys.",
+    "Project-final ideal interpretation: High > Degraded > Uncertain for weakest-link/strongest-path ranking; uncertainty remains separate.",
+    "Project-final ideal interpretation: Schema incompatible maps to Data for first-hop filtering only.",
+    "Project-final ideal interpretation; official expected-output validation remains unavailable.",
 )
 
 
