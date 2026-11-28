@@ -2,6 +2,10 @@
 
 This file records reproducible technical evidence. Current task status and next actions live only in [PROJECT.md](../PROJECT.md).
 
+## Graph click behavior, 29 November 2026
+
+Graph node selection is now distinct from changing the proposal in the form. The saved result stays visible and exposed nodes update its explanation. Root highlighting updates in the existing Cytoscape instance without recalculating the layout. Build and lint passed. A scripted Safari click on the saved CH001 root updated the explanation while the saved result remained in the accessibility tree. Safari canvas rendering was blank during this check, so a pixel-level viewport assertion was unavailable.
+
 ## Organizer criteria audit, 29 November 2026
 
 **Decision: go for the local PS-04 demonstration.** The short problem statement (page 2) and challenge book (pages 12–14) require technical exposure analysis before implementation, including incomplete information, architecture changes, indirect consumers and uncertainty. Page 2 of the book permits local execution. Pages 15–16 add judging and submission obligations.

@@ -4,6 +4,10 @@
 
 Last updated: **29 November 2026, local technical release accepted**. Project root is `/Users/ankit/Desktop/24`.
 
+### Graph click behavior — Completed
+
+UI-02 follow-up: graph node clicks no longer clear a saved run. Exposed nodes select the existing explanation; a full-graph node without an impact keeps the result. Before a run, node clicks update the proposed component. Root class changes are applied to the existing Cytoscape instance without recreating its layout or zoom. The Changed component form remains the action that starts a new proposal. Updated the graph hint and guide.md. Production build, lint, project check and diff check passed. In Safari, a scripted Cytoscape root click changed the Why heading to billing-queue while the saved URL and result table stayed present. The Safari canvas capture was blank in this window, so native coordinate click and pixel-level viewport preservation were not established in this pass. Current release totals remain 34/36 accepted.
+
 ### PS-04 organizer criteria audit — Completed
 
 Audited FINAL-01 against the two supplied organizer PDFs. All five page-14 functional minimums have demo evidence. All 300 public root/change configurations agreed with a separate workbook-row calculation. A manual S004/Auth proposal outside the practice list exported 25 matching pairs through the live API. Regression, build, workbook, live Supabase smoke and snapshot isolation passed. See docs/evaluation.md for rubric coverage and evidence. The local demo is ready; the current demonstrated revision includes uncommitted and untracked files. Before submitting, verify event-window history, capture the release in Git, verify a clean checkout, record named contributors and conduct the rehearsal. Benchmark scoring remains with the jury. Counts remain 34/36 accepted, with FINAL-02 and FINAL-03 open.

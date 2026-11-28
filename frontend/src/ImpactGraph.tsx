@@ -26,6 +26,7 @@ export default function ImpactGraph({ graph, run, selected, onSelect }: {
   const host = useRef<HTMLDivElement>(null)
   const instance = useRef<Core | null>(null)
   const selectHandler = useRef(onSelect)
+  const selectedRef = useRef(selected)
   const [expandedRunId, setExpandedRunId] = useState<string | null>(null)
   const [large, setLarge] = useState(false)
   const [zoom, setZoom] = useState(100)
@@ -37,6 +38,7 @@ export default function ImpactGraph({ graph, run, selected, onSelect }: {
   const edgeCount = focus ? graph.dependencies.filter(e => paths.has(e.edge_id)).length : graph.dependencies.length
 
   useEffect(() => { selectHandler.current = onSelect }, [onSelect])
+  useEffect(() => { selectedRef.current = selected }, [selected])
 
   useEffect(() => {
     if (!host.current) return
@@ -49,7 +51,7 @@ export default function ImpactGraph({ graph, run, selected, onSelect }: {
       elements: [
         ...nodes.map(c => ({
           data: { id: c.id, label: c.name + '\n' + c.id + (impacted.has(c.id) ? ' · ' + impacted.get(c.id) : '') },
-          classes: c.id === selected ? 'root' : impacted.has(c.id) ? 'affected' : '',
+          classes: c.id === selectedRef.current ? 'root' : impacted.has(c.id) ? 'affected' : '',
         })),
         ...graph.dependencies.filter(e => !focus || witness.has(e.edge_id) || uncertain.has(e.edge_id)).map(e => ({
           data: { id: e.edge_id, source: e.provider_id, target: e.consumer_id, label: e.contract_key || '?' },
@@ -70,7 +72,7 @@ export default function ImpactGraph({ graph, run, selected, onSelect }: {
         { selector: 'edge.uncertain-witness', style: { width: 2.5, 'line-color': '#8068a3', 'target-arrow-color': '#8068a3', 'line-style': 'dotted', opacity: 1 } },
       ],
       layout: focus
-        ? { name: 'breadthfirst', directed: true, roots: [selected], spacingFactor: 1.1, avoidOverlap: true, nodeDimensionsIncludeLabels: true, animate: false, fit: false }
+        ? { name: 'breadthfirst', directed: true, roots: [selectedRef.current], spacingFactor: 1.1, avoidOverlap: true, nodeDimensionsIncludeLabels: true, animate: false, fit: false }
         : { name: 'cose', animate: false, randomize: false, nodeDimensionsIncludeLabels: true, nodeRepulsion: () => 220000, idealEdgeLength: () => 180, componentSpacing: 150, fit: false },
       minZoom: .04, maxZoom: 2, wheelSensitivity: .2,
     })
@@ -90,7 +92,14 @@ export default function ImpactGraph({ graph, run, selected, onSelect }: {
       instance.current = null
       cy.destroy()
     }
-  }, [graph, run, selected, focus])
+  }, [graph, run, focus])
+
+  useEffect(() => {
+    const cy = instance.current
+    if (!cy || cy.destroyed()) return
+    cy.nodes('.root').removeClass('root')
+    cy.getElementById(selected).addClass('root')
+  }, [selected, graph, run, focus])
 
   function changeZoom(factor: number) {
     const cy = instance.current
@@ -128,6 +137,6 @@ export default function ImpactGraph({ graph, run, selected, onSelect }: {
       <span><i className="graph-line graph-line-uncertain" />Uncertain alternative</span>
       <details><summary>Relationship styles</summary><div className="graph-style-legend"><span><i className="graph-line" />Hard</span><span><i className="graph-line graph-line-soft" />Soft</span><span><i className="graph-line graph-line-unknown" />Unknown</span><span>Blue: telemetry · purple: manual</span></div></details>
     </div>
-    <p className="graph-help">Select a node to propose a change. Result rows below provide paths and evidence without using the graph.</p>
+    <p className="graph-help">Select an exposed node to inspect its result. Use the Changed component field to propose a different change. Result rows provide paths and evidence without using the graph.</p>
   </div>
 }

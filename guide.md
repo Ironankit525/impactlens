@@ -98,7 +98,7 @@ Before a run, **Full topology** displays the system map. After a run, **Impact p
 | **Relationship styles** | Expand the legend. Solid, dashed and dotted lines distinguish hard, soft and unknown relationships. It also shows colors for telemetry/manual origins where applicable. In the supplied public runs, telemetry does not automatically add dependency edges. |
 | **Show full graph / Focus on impact** | Switch between global context and the saved run’s selected paths. Neither action recomputes the result. |
 | **Larger view / Compact view** | Changes the canvas height. Drag to pan, pinch or use **+ / −** to zoom. The percentage is magnification. **Fit** recenters the current graph. |
-| **Select a graph node** | Chooses that component as a *new change root* and clears the current result. To explain a component *without clearing the run*, click its name in the **results table**. The component dropdown provides a keyboard alternative to selecting graph nodes. |
+| **Select a graph node** | With a saved run, click an exposed node to inspect its explanation while keeping the graph and its zoom in place. In the full graph, other nodes can be selected visually without changing the saved result. Before a run, clicking a node chooses the component in the form. Use the **Changed component** field to start a different proposal. The results table is the keyboard alternative for inspecting affected components. |
 
 ### 03 · Potentially affected components
 
@@ -231,7 +231,7 @@ All paths below are relative to `/api/v1`. The browser uses FastAPI; Supabase cr
 
 | Symptom | What to do |
 |---|---|
-| Results disappeared after a click | A form edit or graph-node selection started a new proposal. Rerun it, or reopen the saved URL. Click the table row to inspect evidence without changing the root. |
+| Results disappeared after changing a form field | A form edit starts a new proposal. Rerun it, or reopen the saved URL. Click an affected graph node or its table row to inspect evidence while keeping the result. |
 | Graph is too dense or labels are tiny | Use **Focus on impact**, **Larger view**, **+** or **Fit**. The results table provides the component names and paths without requiring the canvas. |
 | Result table is empty | Check **Show risk → All**, then the downstream counter. A filtered empty table and a completed root-only run mean different things. |
 | Saved run or snapshot missing (404) | Open the plain workspace at the correct port and rerun the practice case. An older database may lack a newer run. |
