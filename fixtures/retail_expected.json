@@ -1,0 +1,58 @@
+{
+  "policy": "illustrative",
+  "impacts": {
+    "analytics": {
+      "depth": 2,
+      "structural_depth": 2,
+      "risk": 2,
+      "uncertain": false,
+      "uncertainty_any": true,
+      "evidence": 2,
+      "path": [
+        "e1",
+        "e2",
+        "e4",
+        "e6"
+      ],
+      "known_risk": 2
+    },
+    "checkout": {
+      "depth": 1,
+      "structural_depth": 1,
+      "risk": 3,
+      "uncertain": false,
+      "uncertainty_any": false,
+      "evidence": 2,
+      "path": [
+        "e1"
+      ],
+      "known_risk": 3
+    },
+    "orders": {
+      "depth": 2,
+      "structural_depth": 2,
+      "risk": 3,
+      "uncertain": false,
+      "uncertainty_any": false,
+      "evidence": 2,
+      "path": [
+        "e1",
+        "e2"
+      ],
+      "known_risk": 3
+    },
+    "reporting": {
+      "depth": 1,
+      "structural_depth": 1,
+      "risk": 3,
+      "uncertain": true,
+      "uncertainty_any": true,
+      "evidence": 1,
+      "path": [
+        "e5"
+      ],
+      "known_risk": 2
+    }
+  },
+  "visited_states": 7
+}

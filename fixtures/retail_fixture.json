@@ -1,0 +1,58 @@
+{
+  "format": "id,provider,consumer,kind,evidence_tier,optional_contract",
+  "root": "identity",
+  "change_type": "INCOMPATIBLE_CONTRACT",
+  "contract_key": "token.validate",
+  "isolated_nodes": [
+    "billing"
+  ],
+  "edges": [
+    [
+      "e1",
+      "identity",
+      "checkout",
+      "hard",
+      2,
+      "token.validate"
+    ],
+    [
+      "e2",
+      "checkout",
+      "orders",
+      "hard",
+      2,
+      "order.submit"
+    ],
+    [
+      "e3",
+      "orders",
+      "checkout",
+      "hard",
+      2,
+      "order.status"
+    ],
+    [
+      "e4",
+      "orders",
+      "reporting",
+      "soft",
+      2,
+      "order.read"
+    ],
+    [
+      "e5",
+      "identity",
+      "reporting",
+      "unknown",
+      1
+    ],
+    [
+      "e6",
+      "reporting",
+      "analytics",
+      "soft",
+      2,
+      "report.read"
+    ]
+  ]
+}

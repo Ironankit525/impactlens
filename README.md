@@ -1,0 +1,55 @@
+# ImpactLens
+
+ImpactLens is a local-first PS-04 pre-change impact simulator. It imports the public workbook into a private Supabase Postgres schema, traces provider-to-consumer dependencies, saves deterministic exploratory runs, and shows paths, source evidence, uncertainty, and recommended checks. It also compares declared relationships with sampled telemetry without changing benchmark topology. It does **not** claim official benchmark accuracy or predict production outages.
+
+Read [PROJECT.md](PROJECT.md) for the current task register and handover. The team plan is three members and 22 build hours.
+
+## Start the project
+
+Verified with Python 3.12 and Node 26. Dependencies are locked in `requirements.lock` and `frontend/package-lock.json`.
+
+```sh
+uv venv --python 3.12.14 .venv
+uv pip sync --python .venv/bin/python --cache-dir work/cache/uv requirements.lock
+npm --prefix frontend ci --cache work/cache/npm
+.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal:
+
+```sh
+npm --prefix frontend run dev
+```
+
+Open http://127.0.0.1:5173/. The UI loads the published dataset, offers manual or workbook practice changes, runs a saved exploratory simulation, and highlights witness paths. Open a saved run using `#run=<run UUID>`.
+
+The ignored `.env` in this checkout contains the admin import URL, a generated restricted runtime URL, and selected dataset/rule-set IDs. **Never commit or expose `.env`.** If setting up a new project, copy `.env.example`, add the Supabase Session pooler admin URI (URL-encode special password characters), then run:
+
+```sh
+.venv/bin/python -m scripts.bootstrap_supabase
+.venv/bin/python -m backend.publish
+```
+
+Set `DEFAULT_DATASET_ID` and `DEFAULT_RULE_SET_ID` in `.env` to the IDs printed by the publisher. Bootstrap applies `supabase/migrations/001_initial.sql` only if the schema is absent, creates a restricted `impactlens_api` role, and saves its generated password to ignored `.env`. Keep the admin URL out of the app runtime and browser. The schema is private and `anon`/`authenticated` have no usage grants. Restrict the backend to loopback until hosted access controls are designed.
+
+## API
+
+- `GET /api/v1/health/live` and `/health/ready`: process and actual database/dataset readiness.
+- `GET /api/v1/setup`, `/datasets`, `/rulesets?dataset_id=…`, `/graph?dataset_id=…`, `/practice-changes?dataset_id=…`, `/evidence-gaps?dataset_id=…`: input data, source audit, and telemetry review candidates.
+- `POST /api/v1/simulations`: `{dataset_id, rule_set_id, component_id, mode: "exploratory", change: {type, contract_key, description}}`.
+- `GET /api/v1/simulations/{id}`: retrieve an immutable saved result.
+
+Use the interactive FastAPI docs at http://127.0.0.1:8000/docs for exact field schemas. Repeated identical requests under the same engine version return the same run. Benchmark mode responds 409 while public rule interpretations remain unverified.
+
+## Verify
+
+```sh
+.venv/bin/python -m pytest -q
+.venv/bin/python -m scripts.smoke_supabase
+npm --prefix frontend run build
+.venv/bin/python scripts/check_project.py
+```
+
+The live smoke checks readiness, counts (60 components, 107 dependencies, 36 practice changes), saved/retrieved idempotent runs, evidence fields, and the benchmark guard. It requires a working `.env` and network. Unit tests run without Supabase. `scripts/validate_workbook.py` audits the untouched workbook and can generate local rule previews.
+
+Known limits: public R5 does not clearly order Uncertain against Degraded, and Schema-incompatible-to-Data scope remains an explicit mapping assumption. The engine labels its rule set unverified; no held-out answer file was used. The current UI/API are local-demo scope; hosted authentication, benchmark export, and full browser acceptance are pending.

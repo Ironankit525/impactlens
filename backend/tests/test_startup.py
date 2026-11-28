@@ -1,0 +1,54 @@
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from pydantic import SecretStr
+
+from backend.main import create_app
+from backend.settings import Settings
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def settings(**kwargs):
+    return Settings(_env_file=None, workbook_path=ROOT / "PS04_Before_It_Breaks.xlsx", **kwargs)
+
+
+def test_local_startup_and_honest_readiness():
+    with TestClient(create_app(settings(database_url=SecretStr("")))) as client:
+        assert client.get("/api/v1/health/live").status_code == 200
+        ready = client.get("/api/v1/health/ready")
+        assert ready.status_code == 503
+        assert ready.json()["database"] == "not_configured"
+        setup = client.get("/api/v1/setup").json()
+        assert setup["workbook"]["counts"]["Components"] == 60
+        assert setup["benchmark_enabled"] is False
+        assert setup["persistence_ready"] is False
+        assert client.post("/api/v1/simulations", json={}).status_code == 422
+
+
+def test_configured_secret_is_neither_exposed_nor_treated_as_verified():
+    secret = "test-only-secret-marker"
+    with TestClient(create_app(settings(database_url=SecretStr(secret)))) as client:
+        ready = client.get("/api/v1/health/ready")
+        assert ready.status_code == 503
+        assert ready.json()["database"] == "configured_not_verified"
+        for path in ("/api/v1/health/live", "/api/v1/health/ready", "/api/v1/setup", "/openapi.json"):
+            assert secret not in client.get(path).text
+
+
+def test_missing_workbook_does_not_crash_liveness_or_expose_path(tmp_path):
+    config = Settings(_env_file=None, workbook_path=tmp_path / "private-path.xlsx")
+    with TestClient(create_app(config)) as client:
+        assert client.get("/api/v1/health/live").status_code == 200
+        response = client.get("/api/v1/setup")
+        assert response.json()["workbook"] is None
+        assert response.json()["workbook_error"]
+        assert "private-path" not in response.text
+
+
+def test_local_cors_allowlist():
+    with TestClient(create_app(settings())) as client:
+        allowed = client.get("/api/v1/setup", headers={"Origin": "http://127.0.0.1:5173"})
+        assert allowed.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
+        denied = client.get("/api/v1/setup", headers={"Origin": "https://unrelated.invalid"})
+        assert "access-control-allow-origin" not in denied.headers

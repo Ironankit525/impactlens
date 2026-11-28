@@ -1,0 +1,535 @@
+# ImpactLens - Project State and Agent Handover
+
+> **Canonical project record. Read before changing files.** This document owns current context, decisions, progress and handover. Source code, migrations and test evidence establish implementation truth; investigate discrepancies and update this record. The revised PDF is a design baseline, not a live progress tracker.
+
+Last updated: **2026-11-28 13:58 IST (Asia/Kolkata)**. Root: `/Users/ankit/Desktop/24`.
+
+### Current continuation checkpoint - 2026-11-28 13:58 IST
+
+The ignored `.env` contains Supabase Session pooler admin/runtime URLs and default dataset/rule IDs. Admin and restricted runtime roles connected over TLS. The private `impactlens` migration is applied; `anon` and `authenticated` lack schema USAGE, and runtime cannot INSERT/UPDATE/DELETE components. The official public workbook is published once as immutable snapshot `27a50c82-0626-50ad-87b3-46d7a6c925fe`: 60 components, 107 dependency edges, 819 source rows, 36 practice changes. Reimport returns `created:false`. The runtime can read and save simulation runs.
+
+FastAPI now serves dataset/rule/graph/practice reads, actual readiness, exploratory simulation and saved-run retrieval. Live smoke verifies idempotent POST, GET replay, evidence fields and benchmark 409. React now includes change form, Cytoscape graph, result table, explanation pane, telemetry gap view and run-hash reload. CH001 submit, focused graph/table, full-graph toggle and saved-run reload were verified in the browser; TypeScript/Vite build passes. Broader keyboard/error-state acceptance remains. The admin password was pasted in chat: rotate it in Supabase and replace `IMPORT_DATABASE_URL` in ignored `.env` before sharing/deploying. Do not copy credentials into this file.
+
+Public rule assumptions A1/A2 remain unverified; official benchmark mode stays disabled. Next work: old-version isolation/concurrency tests, dedicated exploratory policy, broader UI acceptance, hosted access controls and benchmark export only after organizer clarification. No background agent runs.
+
+## 1. Current checkpoint - read this first
+
+- **Last accepted work:** SET-01, MAP-01, GRAPH-01 and GRAPH-02 Completed. Owner: Codex (single agent). Backend/frontend startup, workbook mapping/validation, keyed direction-safe topology and bounded structural traversal are verified.
+- **Actual state:** local React/Vite data workspace; FastAPI liveness/readiness/setup routes; typed canonical inputs; read-only workbook parser; deterministic MultiDiGraph; CLI-only public-rule preview. **Supabase admin/runtime TLS, private schema and workbook publication verified. Saved exploratory simulations and integrated UI implemented; browser acceptance and official benchmark validation remain.**
+- **Verification:** 48 application tests pass (one upstream Starlette/HTTPX deprecation warning); 18 illustrative reference tests pass; TypeScript/Vite production build passes. Safari desktop startup/refresh and top mobile layout at 390×844 inspected. Evidence: `work/validation/pytest.xml`, `work/validation/workbook_audit.json`; detailed limits in `docs/evaluation.md`.
+- **User constraints:** three team members, 22 build hours, Supabase persistence, deterministic graph, no automatic delegation or external deployment. User explicitly deferred Supabase configuration.
+- **Public workbook:** present and unchanged. Measured 60 components, 107 dependencies, 600 telemetry rows, 36 practice changes, 6 rules, 819 source records. Exact mapping in `config/workbook_mapping.json` supersedes PDF assumptions.
+- **Remaining interpretations:** R5 does not explicitly rank Uncertain versus Degraded; preview uses High > Degraded > Uncertain. Schema incompatible maps to Data. Both are labeled unverified pending organizer confirmation; benchmark remains disabled.
+- **In Progress:** SPEC-01, DATA-01/03, DISC-01, POL-01, API-02/03, UI-03 and TEST-02. UI-01/02, API-01, DB-01 and DATA-02 accepted. No background agent is running.
+- **Git:** one local root commit on master; ignored `.env`, virtualenv, node_modules, dist and work scratch excluded. Source workbook/PDF/ZIP/reference files preserved. No remote push or deployment.
+- **Exact next action:** test version isolation/concurrency and broader browser error/keyboard states; continue explicit exploratory policy and evidence derivation.
+- **Startup/recovery:** use README.md commands. Readiness now queries the live database and selected snapshot. Keep both processes loopback-only until hosted access controls are added.
+
+### Progress calculation
+
+Completion is **unweighted accepted task count**, not elapsed time, effort, code coverage or production readiness. Only Completed tasks count; Pending, In Progress and Blocked count as zero. Recompute whenever task scope or status changes.
+
+- **Overall registered work:** **14/36 Completed = 38.9%**; 9 In Progress, 13 Pending, 0 Blocked.
+- **Planning/reference/context baseline:** **4/4 Completed = 100.0%**.
+- **Application MVP:** **10/32 Completed = 31.2%**. Existing reference code is not counted as an implemented application feature.
+- Optional stretch ideas are excluded from this denominator until explicitly added as tasks. The 22-hour schedule is a planning budget; elapsed team build time is not tracked by these task percentages.
+
+| Phase | Window / owner | Completed / tasks | Progress |
+|---|---|---:|---:|
+| Baseline: review, references, context | Already performed / documentation | 4/4 | 100.0% |
+| P0: input semantics | H0-1 / all | 1/2 | 50.0% |
+| P1: initialization | H1-2 / all | 2/2 | 100.0% |
+| P2: database and ingestion | H2-5 / A | 2/4 | 50.0% |
+| P3: graph and discovery | H2-5 / B | 2/3 | 66.7% |
+| P4: risk and evidence | H5-8 / B | 0/3 | 0.0% |
+| P5: backend API | H5-10 / A | 1/3 | 33.3% |
+| P6: frontend | H2-10 / C | 2/3 | 66.7% |
+| P7: explanations and integration | H8-12 / B, then all | 0/2 | 0.0% |
+| P8: testing and evaluation | H12-16 / all | 0/4 | 0.0% |
+| P9: package and documentation | H16-19 / all | 0/3 | 0.0% |
+| P10: final acceptance | H19-22 / all | 0/3 | 0.0% |
+
+A = data/API; B = graph/rules; C = frontend/integration. Assign actual member names when known. Owners can work concurrently; this role plan is not an instruction to spawn AI agents automatically.
+
+## 2. Project overview
+
+**Name:** ImpactLens. **Track:** INNOVEDAM 2026 PS-04, *Before It Breaks - Change Impact Analysis*.
+
+Build an explainable pre-deployment simulator for interconnected technical components. An engineer selects a proposed change and receives potentially exposed components, direct/indirect paths, rule-based consequence labels, evidence strength, uncertainty and recommended validation actions. Exposure is not a guaranteed outage.
+
+### Requirements and expected outcome
+
+| Type | Requirement / acceptance intent |
+|---|---|
+| Functional | Represent directed service and contract dependencies without losing parallel relationships. |
+| Functional | Identify direct and indirect exposure for arbitrary supported component changes; terminate on cycles. |
+| Functional | Distinguish hard, soft and unknown coupling; retain source evidence and missing information. |
+| Functional | Evaluate risk under versioned rules; keep consequence separate from evidence quality. |
+| Functional | Explain each result with stable edge IDs, source rows, rule IDs and a useful next test/action. |
+| Functional | Pin immutable dataset/rule versions, store runs, retrieve historical results and export benchmark pairs. |
+| Functional | Make a change form, interactive graph, result table and evidence drawer usable together. |
+| Non-functional | Deterministic results, validated IDs/types, atomic import, idempotent simulation retries and consistent counts. |
+| Non-functional | No secrets in browser/Git/logs; restricted database role and explicit hosted access controls. |
+| Non-functional | Measure latency at the published scale; initial warm-engine target under 1 second, not yet measured. |
+| Non-functional | Readable modules, pure engine tests, table/keyboard alternatives and clear error/loading states. |
+
+**MVP scope:** single synthetic dataset workspace; manual change intake; workbook import; small in-memory graph; saved analyses; uncertainty and evidence; deterministic recommendations; local demo acceptable.
+
+**Out of scope:** guaranteed outage prediction, learned failure probabilities, a chatbot-first product, production rollout execution, notifications, Kafka, Kubernetes, a graph database cluster, enterprise tenancy and live observability infrastructure.
+
+**Best optional feature:** evidence-gap view comparing declared and observed relationships. Other stretch ideas: snapshot-diff UI, explicit mitigation-assumption preview and OpenAPI diff intake. Live telemetry/catalog connectors and historical calibration are post-hackathon work.
+
+### Source authority and provenance
+
+- User preferences and subsequent explicit decisions govern scope. Record them here when changed.
+- `/Users/ankit/Downloads/Problem_Statement.pdf`: 3 pages; PS-04 on p.2; high-level requirement wording.
+- `/Users/ankit/Downloads/INNOVEDAM_2026_Challenge_Book.pdf`: 17 pages; PS-04 pp.12-14, evaluation/submission pp.15-17. Public workbook README/Rules are the exact benchmark specification when available.
+- `/Users/ankit/Downloads/ImpactLens_PS04_Development_Guide.pdf`: original 16-page proposal, all 24 sections critically reviewed. Its additional concept-notes source was not supplied.
+- `outputs/ImpactLens_Revised_and_Validated_PS04_Development_Guide.pdf`: reviewed 41-page design baseline with primary technical references, diagrams, SQL, API, algorithms, roadmap and demo.
+- The book lists **60 components, six domains, 107 dependency records, 600 illustrative telemetry observations, 36 practice changes and 12 held-out changes**. Public workbook measurements match the first five counts. Held-out changes and jury answers were not obtained or inspected.
+- PS-04's ten benchmark marks: affected components 3; direct/indirect reasoning 2; risk/uncertainty 2; unseen changes/cycles 2; mitigation/evidence 1. The event total is 100; benchmark performance is not the entire evaluation.
+- The short problem statement says December 2026; the book says 28-29 November and describes proposed event materials. Follow final organizer instructions. The user explicitly shortened this plan to 22 hours.
+
+## 3. Architecture and implementation contract
+
+This section defines the target application. The register and current checkpoint distinguish implemented foundation work from planned persistence, simulation UI and integration.
+
+### Stack and rationale
+
+| Layer | Decision | Reason / current state |
+|---|---|---|
+| UI | React + TypeScript + Vite | Local setup/audit page implemented and built; simulation workflow pending. Plain CSS. |
+| Graph UI | Cytoscape.js | Directed graph interaction; no wrapper required solely for this project. Not installed here. |
+| Backend | Python 3.12 baseline, FastAPI, Pydantic, pydantic-settings | Startup/readiness/setup routes and typed inputs implemented; persistent read/simulation routes pending. |
+| Graph computation | NetworkX MultiDiGraph | Preserve parallel relationships with stable edge keys. Application graph.py uses a frozen MultiDiGraph. Historical illustrative script remains adjacency-based. |
+| Persistence | Supabase Postgres, psycopg with a small pool | Transactions, constraints and immutable shared snapshots. No SQLite. Live private schema applied and runtime configured. |
+| Import | openpyxl; pandas only if useful | Read-only openpyxl parser and exact mapping validated; database import pending. |
+| Testing | pytest + HTTPX, browser smoke checks | 48 application checks plus 18 historical standard-library reference checks. Persistence smoke passed; full browser acceptance pending. |
+| Packaging | Local first; optional Docker; one Python process can serve built frontend | Avoid multiple services/deployment dependencies. Local dev processes verified; one-process static serving and packaging remain pending. |
+
+### Workflow and boundaries
+
+```text
+Public workbook + explicit mapping
+  -> admin-only import CLI: parse / normalize / validate
+  -> one transaction: immutable Supabase snapshot + provenance
+  -> backend loads a keyed MultiDiGraph for the requested dataset ID
+Browser -> FastAPI typed change request + exact rules/dataset IDs
+  -> policy-admitted propagation + evidence + explanations
+  -> atomic final result persistence
+  -> graph/table/why drawer and benchmark export
+```
+
+- Backend owns scoring, direction and validation. Frontend filters change display, not analysis semantics.
+- Cache graphs by immutable dataset ID. Hypothetical analyses never mutate the cached baseline.
+- Use a private `impactlens` schema excluded from the Data API; disable the unused Data API. Browser never receives a database URI or secret/service-role key.
+- Migration/import owner writes input tables. `impactlens_api` is a separate non-superuser/NOBYPASSRLS login with schema USAGE, SELECT on input tables and INSERT on simulation_runs; no topology UPDATE/DELETE/import grants.
+- If browser database access or tenancy is later added, design and test explicit grants/RLS/access scope. That is a material architecture change requiring user clarification.
+- Local demo binds `127.0.0.1`. Hosted deployment needs an access gate/auth, body/rate limits and secret handling; CORS is not authentication.
+
+### Graph and policy invariants
+
+1. An impact arrow is **provider -> consumer**. For synchronous telemetry, “X calls Y” normalizes to **Y -> X**.
+2. Preserve distinct contracts/edges. Plain DiGraph can overwrite parallel attributes; use stable edge IDs in MultiDiGraph. A projection is acceptable only for untyped structural operations.
+3. Separate **structural_depth** (raw graph BFS) from **minimum_depth** (shortest policy-admitted path). Direct means admitted depth 1. An excluded shortcut cannot determine direct/indirect classification.
+4. Shortest admitted path and risk witness can differ. A longer hard path can be more severe than a short soft path. Store both; never splice severity from one witness with evidence from another.
+5. Worklist state for the illustrative policy: `(component, consequence, semantic_uncertainty, evidence_tier)`. Keep distinct states, not just a node visited flag; use deterministic ordering and deque. Exclude root revisits in this fallback.
+6. Use finite state transitions and bounded witness paths. Do not enumerate all simple paths. Cycles represent mutual exposure, not proof of causal failure amplification.
+7. **Benchmark policy:** public workbook rules override invented formulas. Refuse benchmark mode until exact semantics and labels are reviewed/tested. Do not hardcode practice case answers.
+8. **Illustrative fallback only:** unavailable/incompatible seed HIGH; declared compatible seed LOW. Hard retains tier; soft caps at MEDIUM; unknown retains possible tier and adds uncertainty. Known different root contracts are excluded; absent scope is uncertain. Later hops propagate impairment, not the original contract name.
+9. possible_risk = highest admitted consequence; known_risk = highest consequence among semantically unambiguous paths, or null. “Known” describes this policy's path semantics, not a guaranteed real-world outcome.
+10. Evidence uses ordinal UNKNOWN/WEAK/MEDIUM/STRONG tiers (0/1/2/3). Path evidence is the minimum tier on the selected witness. No unsupported percentages, probability products or arbitrary depth discounts.
+11. Telemetry confirms observations, not hard coupling. No observations do not prove absence. Preserve timestamps when present; synthetic dates need declared as-of semantics. Unknown freshness remains unknown.
+12. Root excluded from downstream counts by default; official rules may override. `uncertainty_any` counts any semantically uncertain path, even if a known path also exists.
+
+### Database schema and relationships
+
+The applied migration is `supabase/migrations/001_initial.sql` (eight tables). The earlier `work/blueprint/schema.sql` is a reference only. The private schema and restricted runtime role were verified live.
+
+| Table | Key fields and relationships |
+|---|---|
+| dataset_versions | UUID PK; source_sha256; mapping_version; imported_at; as_of; manifest JSONB. Unique source hash + mapping version. |
+| components | PK `(dataset_id, id)`; dataset FK; name, domain, kind, criticality, attrs JSONB. |
+| source_records | PK `(dataset_id, source_id)`; dataset FK; record_kind, sheet_name, row_number, observed_at, original payload JSONB. Includes telemetry rows. |
+| dependencies | PK `(dataset_id, edge_id)`; provider and consumer composite FKs to components in same snapshot; kind hard/soft/unknown; origin declared/telemetry/manual; contract_key; attrs. Endpoint indexes. No pair-only uniqueness. |
+| edge_evidence | PK `(dataset_id, edge_id, source_id)`; composite FKs to dependencies and source_records. |
+| rule_sets | PK `(dataset_id, id)`; dataset FK; name, benchmark/exploratory mode, unverified/validated status, rules hash, definition JSONB. |
+| practice_changes | PK `(dataset_id, change_id)`; composite component/source FKs; original/mapped payload JSONB. |
+| simulation_runs | UUID PK; composite FKs to rule_set and changed component; unique idempotency_key; request hash/JSON; full result JSON; engine version; result schema version; created_at. |
+
+Parse and validate before writing; reject missing/dangling topology IDs and unknown required enum values. Preserve IDs as strings, raw row provenance and unresolved telemetry reports. Never execute formulas/macros or silently trust cached formula cells. Expected published counts are diagnostics, not a mandate to force a dataset to fit. Repeated source bytes + mapper version return the existing snapshot; new imports do not overwrite old runs.
+
+**Missing-scope resolution:** migration draft uses SQL NULL and canonical Dependency normalizes None/blank/legacy `*` to None (three tested cases). Public preview rejects absent scope/evidence. Historical reference SQL remains unchanged; SQL-backed normalization still needs integration verification under DATA-01/POL-02.
+
+### API contract - target persistent API; startup subset exists
+
+Current routes: `/api/v1/health/live`, `/api/v1/health/ready` (503 until verified), `/api/v1/setup` (local source audit). Table below describes the remaining persistent API. Base: `/api/v1`. Typed request models forbid extra fields; validate IDs, rule mode and supported changes.
+
+| Endpoint | Behavior |
+|---|---|
+| GET /datasets | Committed snapshot IDs, hashes, counts, as-of metadata and warnings. |
+| GET /rulesets?dataset_id=... | Rule-set IDs/mode/status and accepted change types. |
+| GET /graph?dataset_id=... | Nodes and keyed edges with `direction=provider_to_consumer`, kinds/origins/contracts/evidence. |
+| POST /simulations | Exact dataset/rule IDs, component_id, mode and typed change; required Idempotency-Key. 201 after save; 200 same-key same-request replay. |
+| GET /simulations/{id} | Exact saved result; do not rerun against a newer graph. |
+| GET /simulations/{id}/export | Organizer-specific component/risk pairs; exploratory mode clearly marked. |
+| GET /health/live; GET /health/ready | Process check; DB and selected dataset/rules readiness. No secret leakage. |
+
+Request: `dataset_id`, `rule_set_id`, `component_id`, `mode`, `change={type, contract_key?, description?}`. Response: run/snapshot/rules/engine/schema versions, changed component, counts, complete impacts, recommendations, warnings and analysis_complete. Each impact includes minimum_depth, risk_label, known/possible risk, evidence strength, uncertainty flags, shortest/risk edge paths, rule/source IDs and reason. Graph edge IDs are not display names.
+
+Counts must agree with the complete array; direct + indirect = affected. Return 422 malformed/unsupported/unverified benchmark; 404 missing resource; 409 key reuse with different payload; 413 configured size limit; 503 dependency/persistence/budget failure. Concurrent key conflict: rollback, fetch saved request hash and replay only if identical. Never report partial analysis as complete or a failed save as persisted success.
+
+Initial proposed limits: 2,000-character description, 5,000 nodes/20,000 edges maximum until measured, 5-second analysis guardrail. These are project assumptions, not measured capacities. No public import endpoint is planned; import is CLI/admin-only.
+
+### Configuration and dependency setup
+
+Blank `.env.example` and ignored `.env` policy are in place. User-supplied admin and generated restricted runtime URLs are in ignored `.env`; both connected over TLS. The pasted admin password must be rotated by the user. Tested locks: requirements.lock and frontend/package-lock.json. Runtime: Python 3.12.14, Node 26.12.0, npm 11.20.0. Version selectors match these measurements. Use README.md setup commands; do not rerun the Vite generator or regenerate locks unnecessarily.
+
+| Setting | Location / current behavior |
+|---|---|
+| DATABASE_URL | Backend-only SecretStr for restricted runtime role; used for reads and immutable run inserts. |
+| IMPORT_DATABASE_URL | Separate admin-only Session pooler URI used by bootstrap and publisher; never sent to the browser. |
+| DEFAULT_DATASET_ID / DEFAULT_RULE_SET_ID | Published snapshot/rule IDs in ignored `.env`; readiness verifies both in the database. |
+| CORS_ORIGINS | Loopback localhost/127.0.0.1:5173 allowlist; not authentication. |
+| APP_MODE | Only local is accepted; hosted controls are not implemented. |
+| WORKBOOK_PATH | Relative to repository root unless absolute; parsed read-only on startup. |
+
+Frontend uses same-origin `/api` with Vite proxy to 127.0.0.1:8000. No browser database credentials or VITE_ secrets. Supabase Session pooler TLS and role grants are verified. The app currently opens short psycopg connections; a small client pool and latency measurement remain optional work.
+
+## 4. Existing files versus intended application structure
+
+```text
+PROJECT.md, AGENTS.md               live handover and agent instructions
+README.md                          verified local setup and commands
+PS04_Before_It_Breaks.xlsx           original public workbook, unchanged
+outputs/                           original revised PDF and reference ZIP
+work/blueprint/                    original design_check.py, SQL, PDF generator/finalizer
+work/validation/                   audit JSON, pytest.xml, documentation report (ignored scratch)
+backend/main.py, settings.py        live read/simulate/retrieve API, readiness and server-only settings
+backend/schemas.py                  canonical input/change/public-preview contracts; saved envelope is currently a dict
+backend/ingest.py, publish.py       read-only parser and admin-only transactional workbook publication
+backend/engine/graph.py, policy.py, evidence.py   directed graph, unverified rules and telemetry gap comparison
+backend/tests/                     graph/policy, importer validation and startup tests
+frontend/src/                      React change form, Cytoscape graph, results, evidence and gap view
+frontend/package-lock.json         installed frontend lock
+supabase/migrations/001_initial.sql applied private-schema migration
+config/workbook_mapping.json        exact public sheets/rules plus explicit interpretations
+config/exploratory_policy.json      isolated illustrative policy definition, unverified
+fixtures/                          retail references and two manual public-rule traces
+scripts/validate_workbook.py        source audit and optional CLI preview
+scripts/check_project.py            canonical task/count/file consistency check
+requirements.lock, pyproject.toml   Python dependencies
+.env.example, .gitignore            blank secret fields and ignore policy
+docs/evaluation.md                  reproducible evidence and limits
+```
+
+Planned: backend/repository.py, engine/analyse.py/evidence.py/explain.py, persistent API routes, frontend simulation form/table/interactive graph, scripts/benchmark.py, architecture/demo/submission docs and optional packaging. `work/handover/verification.json` and the earlier documentation checker are historical evidence paths from another checkpoint and are absent in this root; current verification is in work/validation. Do not recreate a second live progress file.
+
+Preserve original source/reference artifacts. Keep intermediates in work/ and final shareable artifacts in outputs/. PROJECT.md remains the only live context/handover document.
+
+## 5. Task register and roadmap
+
+Allowed statuses: **Pending, In Progress, Completed, Blocked**. Each row specifies dependencies, acceptance and implementation/verification. A dependency on unfinished work normally means Pending. Independent preparatory code can be In Progress; do not mark a task Completed until its own acceptance criteria are met. GRAPH-01/02 consume the implemented canonical input portion of SPEC-01; final saved-result work remains open. Planned paths remain marked by the section/column heading; “not implemented; not run” is deliberate.
+
+### Baseline - planning and reference work
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant existing files | Implementation / verification |
+|---|---|---|---|---|---|---|
+| REV-01 | Review supplied documents and produce corrected guide | Completed | Supplied three PDFs | All 24 proposal sections evaluated; corrected design, citations, roadmap and visually checked PDF | outputs/ImpactLens_Revised_and_Validated_PS04_Development_Guide.pdf; work/blueprint/build_guide.py | 41 pages/41 bookmarks verified; previous visual review completed; rules caveat explicit |
+| REF-01 | Provide Supabase schema reference | Completed | REV-01 design | Eight tables, snapshot FKs, parallel edges, provenance and restricted-role plan included | work/blueprint/schema.sql; outputs/ImpactLens_Reference_Appendices.zip | Reference supplied and ZIP matches bytes; live SQL execution is DB-01, not part of this completion |
+| REF-02 | Validate illustrative propagation examples | Completed | REV-01 policy | Synthetic cycles, paths, direction, scope and evidence checks pass | work/blueprint/design_check.py; outputs/ImpactLens_Reference_Appendices.zip | 18/18 unittest cases pass; archived retail result reproduced; not official rules |
+| DOC-01 | Establish persistent state and agent handover | Completed | REV-01, REF-01, REF-02 | Required context sections, truthful task counts, agent entry point, verified references and final handover recorded | PROJECT.md; AGENTS.md; work/handover/verification.json | Source/artifact audit complete; 18 tests pass; 36-task IDs, dependencies, phase counts, paths and required sections checked by work/handover/check_project.py |
+
+### P0 - input semantics (H0-1, all)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| MAP-01 | Inspect public workbook and record exact mapping/rules | Completed | Public workbook supplied | README/sheets read; IDs/direction/enums/rule precedence/root inclusion mapped; two cases solved | config/workbook_mapping.json; docs/evaluation.md | Exact mapping, all source rows validated, CH001/CH003 manually traced and tested; ambiguities A1/A2 explicit; docs/evaluation.md |
+| SPEC-01 | Freeze canonical data/API fixtures | In Progress | REV-01; MAP-01 for official mapping only | Typed node/edge/change/result contract; missing scope normalized; benchmark unverified until mapped | backend/schemas.py; fixtures/; config/exploratory_policy.json | Canonical inputs, strict Change/SimulationRequest and public PreviewResult implemented; missing scope tested. Final saved/exploratory response versions and fixtures still required |
+
+### P1 - initialization (H1-2, all)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| SET-01 | Scaffold app and reproducible tools in this root | Completed | DOC-01 | Backend/frontend start minimally; interpreter/Node versions and locks recorded; ignores and Git initialized if development authorized | backend/; frontend/; requirements.lock; .gitignore | Python/Node locks installed; API startup/live/setup verified; UI production build and browser startup pass; Git initialized with a local root commit |
+| SET-02 | Define environment and prove Supabase connectivity | Completed | SET-01; user-supplied Supabase configuration | Placeholder env example; runtime/admin separation; successful restricted-role query with TLS | backend/settings.py; .env.example | Admin and generated restricted runtime login connected over client TLS; schema USAGE, input SELECT, run INSERT and topology INSERT denial verified. Secrets remain in ignored .env |
+
+### P2 - database and ingestion (H2-5, A)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| DB-01 | Apply migration and access controls | Completed | SET-02, REF-01 | Eight tables/FKs/indexes present; runtime cannot modify topology; private exposure verified | supabase/migrations/001_initial.sql | Migration applied in private schema; eight tables/FKs/indexes verified by live import; anon/authenticated USAGE denied; runtime reads components, cannot INSERT/UPDATE/DELETE topology, can INSERT runs. |
+| DATA-01 | Build canonical importer and source provenance | In Progress | SPEC-01, DB-01 | Canonical fixture imports; source rows retained; invalid IDs/enums rejected; missing scope normalized | backend/ingest.py; backend/tests/test_ingest.py | Parser and provenance tests pass; live workbook import retained 819 source rows. Dedicated canonical fixture transaction/rollback acceptance pending. |
+| DATA-02 | Adapt and validate official workbook import | Completed | DATA-01, MAP-01 | Real sheets map correctly; counts reconciled; formula cells/duplicates/unresolved telemetry handled explicitly | config/workbook_mapping.json; backend/ingest.py | Official workbook mapped and published: 60 components, 107 edges, 819 source records, 36 changes; formula/duplicates/unresolved telemetry parser checks pass. |
+| DATA-03 | Publish atomic immutable snapshots | In Progress | DATA-01 | Import rollback leaves no partial snapshot; repeated hash+mapper creates no duplicate; old versions remain queryable | backend/repository.py; backend/tests/test_ingest.py | Single-transaction publisher and deterministic IDs implemented. Reimport returned created:false; injected FK failure rolled back with no dataset row. Old-version isolation/concurrency acceptance pending. |
+
+### P3 - graph and discovery (H2-5, B)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| GRAPH-01 | Build keyed MultiDiGraph from canonical input | Completed | SET-01, SPEC-01 | Correct provider/consumer direction; parallel edges preserved; stable IDs and no dangling endpoints | backend/engine/graph.py; backend/tests/test_direction.py | Frozen provider-to-consumer MultiDiGraph; duplicate/dangling validation and stable parallel keys pass test_graph_policy.py; canonical input portion of SPEC-01 available |
+| GRAPH-02 | Compute structural reachability and cycle groups | Completed | GRAPH-01 | BFS depth correct; root/self-loop handling explicit; cycles terminate; bounded witnesses | backend/engine/graph.py; backend/tests/test_propagation.py | Deterministic BFS, SCC cycle groups, root/self-loop handling and bounded witnesses pass; two actual cycle groups found |
+| DISC-01 | Normalize observations and retain evidence gaps | In Progress | GRAPH-01, SPEC-01; MAP-01 for workbook fields | Caller reversal, aliases/dedupe/window rules explicit; unresolvable observations retained; no hard-coupling inference from counts | backend/engine/evidence.py; backend/ingest.py | Telemetry rows retained with explicit provider/consumer IDs. Pure evidence-gap comparison and live endpoint show 105 observed pairs, zero undeclared, two declared not seen; no topology/evidence promotion. Window/alias policy and broader tests pending. |
+
+### P4 - risk and evidence (H5-8, B)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| POL-01 | Compile and validate official risk adapter | In Progress | MAP-01; organizer interpretation confirmation pending | Exact public labels/transitions/aggregation/exclusions mapped; unsupported cases rejected; source rule IDs retained | backend/engine/policy.py; fixtures/ | R1-R6 CLI preview tested incl. 2 manual traces and 36 bounded-witness checks; A1/A2 unresolved, rule_status unverified, benchmark disabled |
+| POL-02 | Integrate explicit exploratory state engine | Pending | GRAPH-02, SPEC-01, REF-02 | Alternate risk paths preserved; admitted depth separate; scope sentinel normalized; deterministic state/witness selection | backend/engine/analyse.py; backend/engine/policy.py | Isolated reference only; app integration not implemented/tested |
+| CONF-01 | Derive evidence tiers and uncertainty flags | Pending | DISC-01, POL-02 | Provenance/freshness/conflicts produce explainable ordinal tiers; high consequence survives weak evidence | backend/engine/evidence.py; config/exploratory_policy.json | Reference accepts precomputed tiers; derivation not implemented/tested |
+
+### P5 - backend API (H5-10, A)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| API-01 | Implement typed read routes and health checks | Completed | SET-01, SPEC-01, DATA-03 | Dataset/rules/graph contracts validate; readiness reflects DB/data; consistent errors | backend/main.py; backend/schemas.py; backend/repository.py | Live readiness 200 only with selected dataset/rule; datasets, rulesets, graph, practice changes all read from Supabase. Empty/no-DB behavior tested. |
+| API-02 | Wire analysis with version/mode validation | In Progress | API-01, POL-02, CONF-01; POL-01 for benchmark | Exact snapshots/rules pinned; benchmark unavailable while unverified; complete counts and error limits | backend/main.py; backend/tests/test_api.py | Exploratory POST pins dataset/rule IDs, validates mode/component and calls deterministic public-rule preview; benchmark 409. Dedicated exploratory engine still pending. |
+| API-03 | Persist/replay/export results | In Progress | API-02 | Save before 201; retries return same run; conflicting key 409; concurrent insert handled; history reproducible; export mode honest | backend/repository.py; backend/main.py | Immutable run insert/replay and engine-version idempotency implemented; GET matches saved result. Export, collision/concurrency acceptance pending. |
+
+### P6 - frontend (H2-10, C)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| UI-01 | Build change form and result table on fixtures | Completed | SET-01, SPEC-01 | Snapshot/rule mode visible; typed form; counts/table agree; no frontend scoring | frontend/src/App.tsx; frontend/src/components/ | Dataset/rule IDs and exploratory mode visible; manual/practice change form and result table built with no frontend scoring. CH001 browser submit and count/table agreement verified. |
+| UI-02 | Add graph interaction and evidence drawer | Completed | UI-01 | Direction legend, separate kind/origin encodings, path selection and table/keyboard alternative; graph cleanup on unmount | frontend/src/graph/ImpactGraph.tsx; frontend/src/components/ | Cytoscape provider-to-consumer graph, focused/full toggle, kind/origin legend, witness highlighting, evidence/relationship drawer and keyboard-usable table tested visually and via AX; useEffect destroys graph on cleanup. |
+| UI-03 | Integrate API and complete error/empty states | In Progress | UI-02, API-03 | Actual submit/result/reload works; errors distinct; filters display-only; visible count does not alter analysis | frontend/src/api.ts; frontend/src/App.tsx | Live submit and saved-run hash reload verified in browser; loading/retry exists. Distinct error/empty-state and broad keyboard acceptance pending. |
+
+### P7 - explanations and integration (H8-12, B then all)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| EXP-01 | Generate grounded explanations and test actions | Pending | POL-02, CONF-01 | Each impact links edges/sources/rules; shortest and risk paths distinguished; action templates deduplicate | backend/engine/explain.py | PDF examples only; not implemented/tested |
+| INT-01 | Verify complete source-to-action flow | Pending | API-03, UI-03, EXP-01 | Input -> saved run -> graph/table -> why/evidence -> useful test; all use same snapshot; history reload matches | backend/; frontend/; fixtures/ | Local source-to-action flow browser-verified for CH001; full acceptance remains pending on API-03/UI-03/EXP-01. |
+
+### P8 - testing and evaluation (H12-16, all; tests accompany earlier tasks)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| TEST-01 | Verify application engine edge cases | Pending | GRAPH-02, POL-02, CONF-01 | Direction, cycles, diamonds, parallel contracts, shuffled order, unknowns and excluded-shortcut tests pass in app implementation | backend/tests/test_direction.py; backend/tests/test_propagation.py | Public preview/core graph tests pass; complete app engine acceptance still needs exploratory/evidence implementation |
+| TEST-02 | Verify import/API/access failures | In Progress | DATA-03, API-03 | Atomic rollback, bad IDs, version isolation, concurrency, DB failure and unauthorized topology writes tested | backend/tests/test_ingest.py; backend/tests/test_api.py | Parser rejection, live FK rollback, idempotent saved run, restricted-role grants and benchmark guard verified. Version isolation/concurrency and DB failure path pending. |
+| TEST-03 | Verify browser workflow and accessibility | Pending | UI-03, INT-01 | Submit/retrieve/filter/select flows pass; table alternative, errors and no secret in bundle verified | frontend/; docs/evaluation.md | Not implemented; not run |
+| EVAL-01 | Record benchmark and latency evidence | Pending | POL-01, INT-01, TEST-01 | Allowed public expectations checked; component/risk pairs, errors, p50/p95 and machine config recorded; no fabricated score | scripts/benchmark.py; docs/evaluation.md | No official metrics or latency measurements |
+
+### P9 - package and documentation (H16-19, all)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| REL-01 | Package a reproducible local/hosted app | Pending | INT-01, TEST-01, TEST-02, TEST-03 | Build from locks; one process serves UI/API; readiness and sample simulation work; local option retained | backend/main.py; frontend/; optional Dockerfile | No build/runtime/deployment; not run |
+| REL-02 | Write setup, evaluation and contribution docs | Pending | REL-01; available EVAL-01 evidence | README/runbook, assumptions, role/tool/reuse disclosure and limitations match actual app | README.md; docs/architecture.md; docs/evaluation.md | Initial README and evaluation evidence exist; final architecture/contribution/disclosure/runbook acceptance awaits integrated app |
+| REL-03 | Rehearse fresh start and honest fallback | Pending | REL-01, REL-02 | New environment can start; tested local Supabase if available, otherwise labeled read-only replay; no fake live demo | docs/evaluation.md; fixtures/ | Not performed |
+
+### P10 - freeze and final acceptance (H19-22, all)
+
+| ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
+|---|---|---|---|---|---|---|
+| FINAL-01 | Freeze and run final regression | Pending | TEST-01, TEST-02, TEST-03, REL-03 | Normal/unseen-style/failure checks pass on actual demo machine; only blocker fixes after H19 | docs/evaluation.md | Not performed |
+| FINAL-02 | Rehearse eight-minute presentation | Pending | FINAL-01, EXP-01 | 1 min problem, 1 architecture, 3 live demo, 1 unseen case, 2 jury questions; everyone explains their work | docs/demo.md | Script in PDF; live rehearsal not performed |
+| FINAL-03 | Verify submission and final handover | Pending | FINAL-02, REL-02 | Runnable source, event commits, docs/evaluation/disclosure ready; limitations and unverified items explicit; PROJECT.md current | README.md; PROJECT.md; submission artifacts | Not performed; benchmark claim requires EVAL-01 |
+
+### Milestones and scope cuts
+
+- H5: schema/import + keyed graph + mocked UI; if official import blocked, use canonical fixtures and show the gap.
+- H9 target: first actual API-to-UI analysis. If missed, all members focus on integration.
+- H12 gate: full source-to-action flow before optional work.
+- H16: prefer a local demo over unfamiliar hosting work.
+- H19: feature freeze. H19-20 regression; H20-21 only blockers/submission; H21-22 rehearsal/fallback/rest.
+- Cut first: AI summaries, OpenAPI diff, mitigation preview, live connectors, extra screens and animation. Next cut rich snapshot-diff UI; retain version IDs. Do not cut direction, cycle, path/risk/evidence, security or failure checks.
+
+## 6. Current implementation, testing and unresolved work
+
+### Completed and partial work
+
+Accepted: source review/reference/context baseline, local scaffold/tools, public workbook mapping, keyed graph and structural reachability. Partial: canonical models, dry-run importer and public rule adapter. Missing: Supabase publication/persistence, final exploratory evidence engine, saved simulation routes, interactive simulation UI, integration/evaluation/release acceptance.
+
+### Verification evidence
+
+| Check | Latest result / scope |
+|---|---|
+| Application tests | 48 passed, 0 failed, 0.92 s; work/validation/pytest.xml. One upstream Starlette/HTTPX warning. |
+| Reference tests | 18 passed, unchanged illustrative policy only. |
+| Public workbook | Counts/819 source records validated; unchanged SHA-256 d1a3f28acefc0f6ed7514d982adc0a7857c43cb5e62e8bbdc9a556a3441bc365. |
+| Public cases | CH001/CH003 match independently traced pairs; all 36 changes have bounded connected witnesses. No official answer-key score. |
+| Frontend | TypeScript + Vite production build passed; Safari desktop/refresh and top 390×844 layout inspected. Lower-mobile scroll inspection hit noWindowsAvailable. |
+| API | TestClient live/setup/readiness/error/CORS/redaction pass; real server startup and browser proxy GET verified. |
+| Supabase/SQL/persistence | Not connected, applied, imported or tested. Readiness 503 is intentional. |
+| Documentation | scripts/check_project.py checks current 36-task totals, phases and required files; report work/validation/documentation_check.json. |
+| Original PDF/ZIP | Preserved; earlier review recorded 41 pages/41 bookmarks and CRC/source matches. No regeneration during this task. |
+
+Run `.venv/bin/python -m pytest -q`, `npm --prefix frontend run build`, `.venv/bin/python scripts/check_project.py` and `.venv/bin/python work/blueprint/design_check.py` as appropriate to changed scope. Complete reproducible commands and caveats are in README.md/docs/evaluation.md. Do not run the mutating PDF finalizer for an application health check.
+
+### Known issues, risks and debt
+
+| ID | Finding / impact | Resolution owner / state |
+|---|---|---|
+| GAP-01 | Workbook is now supplied and mapped. R5 ordering and Schema-to-Data interpretation remain unconfirmed. | MAP-01 resolved; POL-01 preview is unverified, benchmark disabled. |
+| GAP-02 | Supabase connection and private-schema grants passed; admin password was exposed in chat. | User must rotate admin password and update ignored `.env` before sharing or deployment. |
+| GAP-03 | Legacy missing-scope sentinel needed normalization. | Canonical None/blank/* normalization tested; migration uses NULL; live import/read path verified. |
+| GAP-04 | Final exploratory evidence tiers, known/possible risk and persisted result model incomplete. | SPEC-01 / POL-02 / CONF-01; public preview is not a substitute. |
+| GAP-05 | Historical PDF generator/finalizer paths and non-idempotent bookmarks. | Avoid unrelated document regeneration. |
+| GAP-06 | Live saved-run replay passed; external outage and hosted failure rehearsal remain. | REL-03 Pending; keep local-only binding until controls are added. |
+| GAP-07 | Local root commit created after staged secret scan. | `.env`, node_modules, dist and work scratch are ignored; no remote push. |
+| GAP-08 | Starlette warns that HTTPX TestClient support is deprecated. | Current pinned tests pass; revisit dependency integration if it stops working. |
+
+### Files changed in resumed development
+
+Backend schemas/parser/graph/public policy/settings/startup API and tests; config mappings; manual public fixtures; validation/documentation scripts; frontend starter replaced with local data workspace and proxy; package lock added; version selectors aligned; README/evaluation docs and this live record updated. Original workbook, reference SQL/algorithm/PDF/ZIP unchanged. No credentials added and no database writes.
+
+## 7. Persistent decisions and user instructions
+
+| Decision | Rationale / authority |
+|---|---|
+| DEC-01: three people, 22 hours | Explicit user correction of the previous four-person/24-hour plan. Parallel ownership with final three hours protected. |
+| DEC-02: Supabase, no SQLite | Explicit user preference; original guide already selected Supabase. Use Postgres for persistence and Python for analysis. |
+| DEC-03: keep a small deterministic core | The benchmark favors correct graph/risk/path behavior. AI is optional and should not replace the engine. |
+| DEC-04: keyed multiedges | Corrects DiGraph overwrite risk while preserving multiple contracts/evidence. |
+| DEC-05: distinguish structural and policy-admitted depth | Contract exclusions can invalidate a shortest structural shortcut. Risk paths can differ again. |
+| DEC-06: evidence separated from consequence | Corrects unsupported 93%/98% confidence claims and severity dilution by weak evidence. |
+| DEC-07: immutable dataset/rule/result versions | Makes saved analyses reproducible through architecture evolution. |
+| DEC-08: private backend data gateway | Concrete security choice replaces blanket “RLS optional”; no frontend database credentials. |
+| DEC-09: compact result JSONB | At this scale, one saved response avoids premature impact/recommendation table complexity. |
+| DEC-10: official and exploratory policies isolated | Missing workbook must not be hidden by presenting a made-up formula as the benchmark. |
+| DEC-11: source-backed uncertainty view as optional feature | More feasible and defensible than learned outage prediction or hardcoded mitigation improvements. |
+| DEC-12: root PROJECT.md is the living handover | Explicit user request. Existing PDF remains a reference snapshot; future code changes must update this file immediately. |
+
+Coding conventions: typed schemas; stable IDs; pure graph/policy/evidence functions without SQL/env/HTTP; parameterized queries in one repository boundary; deterministic ordering; UTC stored timestamps and explicit source timezone handling; user-facing timestamps in IST; no silent enum coercion or fabricated missing values. Small modules and meaningful tests; preserve functionality and avoid unrelated refactors.
+
+Ask the user before a **major unapproved architecture/scope change** (e.g. database replacement, multi-tenancy, changing direction semantics or adding paid external dependencies). Routine choices inside the recorded design do not require repeated confirmation. Do not treat a future-agent handover as permission to deploy externally or implement unrelated features.
+
+### Attempts, corrections and recoverable failures
+
+- Prior PDF workflow attempted `fitz`/PyMuPDF; bundled Python lacked it (`ModuleNotFoundError`). Used pypdf for extraction and pypdfium2 for rendering. Do not repeat installation attempts merely to inspect these PDFs.
+- Initial algorithm tests covered 15 toy cases. Review found policy-excluded shortcuts could misclassify direct/indirect depth; added contract exclusion/scope tests and separate admitted depth. Current 18-case reference passes.
+- Original plan used four people/24 hours; revised to user's three people/22 hours. Do not revert it based on old source text.
+- DOC-01 Git inspection failed because no repository exists; this is state, not a damaged Git repo. Do not claim a commit or use reset/clean to “repair” it.
+- No failed live deployment, DB migration or application integration has occurred; do not invent one.
+
+## 8. Mandatory continuous-update protocol
+
+1. **Before each task:** read this file, applicable AGENTS.md instructions and relevant code; compare actual state to the record. Follow the latest checkpoint, not presumed chat history.
+2. Select a task ID with acceptance criteria and file scope; mark **In Progress before implementation**. Record assigned agent/person and intended next checkpoint in the handover.
+3. For complex work, split checkpoints (contract, implementation, verification). After every meaningful code/file change, decision, failure or test result, update current state and the concise history; do not wait for whole-feature completion.
+4. Record actual commands/outcomes and limitations. Do not store secrets, long raw logs or fabricated pass results. Link evidence under work/ when useful.
+5. Before switching tasks, verify what exists, record partial work/unresolved errors and set the status accurately. **Completed requires acceptance plus recorded verification.**
+6. Update task counts/phase progress from the register after status or scope changes. New accepted tasks change the denominator; note why. In Progress earns no completion credit.
+7. Keep the current task, last completed task, Git reference, exact next action and recovery instructions synchronized before stopping, handoff or context exhaustion.
+8. Resolve contradictions by inspecting implementation/tests and correcting documentation. Do not silently rewrite the architecture or treat stale prose as executable truth.
+9. Coordinate multiple agents with explicit task/file ownership in this file. Re-read the latest version before editing shared sections; merge another agent's updates, never overwrite them with a stale full-file copy. Do not claim an already owned task without coordination.
+10. Keep history concise; move bulky logs to work/, but retain decisions, active blockers and latest accepted verification here. Future agents must read AGENTS.md and this file. Updating this record is part of every meaningful task, not a separate optional cleanup.
+
+## 9. Agent handover and recovery
+
+- **Last accepted checkpoint:** SET-01, MAP-01, GRAPH-01, GRAPH-02; 8/36 total tasks completed, 4/32 application tasks completed. Do not re-scaffold.
+- **Owner:** Codex, single agent; no automatic multi-agent instruction. Relevant file ownership was backend/config/scripts/docs/fixtures/frontend and PROJECT.md. No background worker runs after turn completion.
+- **Current partial tasks:** SPEC-01 final persisted/exploratory contracts; DATA-01/02 import integration; POL-01 official interpretation/validation. SET-02 blocked on deferred Supabase configuration.
+- **Exact next action:** inspect backend/schemas.py and complete version-pinned saved-result/exploratory contracts under SPEC-01 with meaningful fixtures; then port POL-02 from the unchanged illustrative reference and implement evidence derivation. These can progress without database credentials.
+- **Database path when supplied:** verify restricted TLS connection (SET-02), review/apply migrations/access controls (DB-01), then implement transactional repository/import publication. Do not mark readiness true for a URI alone or use a substitute database.
+- **Public rules:** exact config/workbook_mapping.json is authoritative. Keep High/Degraded/Uncertain, root inclusion, first-hop-only scope and preserved source IDs. A1/A2 remain explicit; do not claim organizer validation.
+- **Useful code:** backend/ingest.py::parse_workbook; engine/graph.py::build_graph/structural_paths/cycle_groups; engine/policy.py::preview; scripts/validate_workbook.py::inspect. CLI output includes mapping/hash and unverified/not-persisted labels.
+- **Verified state:** 48 app tests + 18 reference tests; frontend production build; live startup page in Safari. Full simulation/DB/benchmark/release tasks are unfinished. Current evidence is work/validation/ and docs/evaluation.md; historical work/handover check files were not restored.
+- **Recovery:** follow README.md. Keep caches in ignored work/cache. Network installs and loopback bind required scoped permission in this sandbox; those requests succeeded. Do not repeat failed sandbox retries endlessly.
+- **Git:** one local root commit on master. Avoid reset/clean and preserve user/reference artifacts. Future editing must re-read this file and update task counts/next action.
+
+## 10. Development history
+
+Times are IST. Historical work before this document has a date but no invented precise timestamp.
+
+| Date/time | Task | Changes / affected files | Verification | Remaining issue / next action |
+|---|---|---|---|---|
+| 2026-11-28, earlier session | REV-01 / REF-01 / REF-02 | Reviewed three PDFs; produced corrected PDF, reference SQL, test script and ZIP under outputs/ and work/blueprint/. Incorporated 3-member/22-hour constraint. | 41 pages rendered/reviewed; 18 toy tests and retail assertions passed; output references included. | Workbook absent; app not built. |
+| 2026-11-28 11:10 | DOC-01 | Created bootstrap PROJECT.md; inspected root and ancestor instructions. | No pre-existing PROJECT.md/AGENTS.md/app manifests; Git reports no repository. | Audit source files and preserve accurate state. |
+| 2026-11-28 11:11 | DOC-01 | Updated checkpoint after reference/script/schema review. | 18/18 reference tests pass; SQL eight tables confirmed; missing-scope adapter gap identified. | Retain gap for app integration; verify delivered artifacts read-only. |
+| 2026-11-28 11:12 | DOC-01 | Created work/handover/verification.json; expanded this file with architecture, roadmap, decisions and handover. | PDF 41 pages/bookmarks; ZIP CRC/source bytes/retail result pass. | Add agent entry point and run documentation consistency check. |
+| 2026-11-28 11:18 | DOC-01 | Added AGENTS.md and work/handover/check_project.py; recorded the 36-task roadmap and missing-scope integration gap in PROJECT.md. | Reference checks/artifact evidence remain passing; documentation checks next. | Verify counts/paths and finalize handover. |
+| 2026-11-28 11:19 | DOC-01 | Completed PROJECT.md and AGENTS.md; finalized recovery instructions and progress totals; generalized documentation checker to derive counts from the register. | Documentation checks PASS; 4/36 overall (11.1%), 0/32 application (0%); 18 reference tests passed; PDF/ZIP unchanged. | No active task. Next authorized application work: SET-01; official mapping remains blocked. |
+
+### Setup checkpoint: references restored
+
+Restored the revised PDF/ZIP, SQL, 18-test reference and retail fixtures in this root. Added .gitignore, Python/Node version selectors, pyproject.toml, blank .env.example and migration draft. Updated AGENTS.md to make PROJECT.md authoritative over PROJECT_STATE.md instructions. Original workbook remains at root and unchanged. Migration draft uses NULL for missing contract scope; the historical reference SQL remains unchanged. No Supabase connection attempted. Next: install dependencies, validate exact workbook schema/rules, and build startup checks.
+
+Setup recovery: uv initially could not write the shared cache at ~/.cache/uv under the filesystem sandbox. Retry with UV_CACHE_DIR inside work/cache/uv; no extra permissions or application changes are needed.
+
+### Register reconciliation checkpoint - 2026-11-28 12:10 IST
+
+- Reconciled obsolete setup/architecture/file/handover statements with actual code, preserved earlier checkpoint history below, and accepted MAP-01/SET-01/GRAPH-01/GRAPH-02. Current totals: **8/36 (22.2%)**, application **4/32 (12.5%)**, 4 In Progress / 23 Pending / 1 Blocked. scripts/check_project.py passes and wrote work/validation/documentation_check.json.
+- Corrected CLI audit persistence wording to `not_used_read_only`: this command never inspects or connects database configuration. No connectivity inference from a standalone workbook audit.
+- Safari responsive mode was restored to normal after the limited mobile check. Final teardown and final evidence refresh next.
+
+### Resumed development checkpoints (historical sequence; current state is section 1)
+
+Final teardown: refreshed the source audit and CH003 CLI report successfully; documentation consistency passed with 8 Completed / 4 In Progress / 23 Pending / 1 Blocked. Frontend source/build scan found no DATABASE_URL, IMPORT_DATABASE_URL, Postgres URI or Supabase service-role references. Git ignore checks cover .env, .venv, work, node_modules and dist. Frontend README now points to the real root setup instead of Vite boilerplate. Backend stop exposed the expected retryable API-unavailable UI; both owned servers stopped cleanly and the temporary browser tab closed. No credentials, database writes, commits or external deployments occurred. Exact next task remains SPEC-01 final version-pinned persisted/exploratory models, then POL-02/CONF-01; Supabase remains deferred.
+
+## Resumed development checkpoint - 2026-11-28 11:49 IST
+
+- User authorized continuing under AGENTS.md. Owner: Codex (single agent). SET-01 and MAP-01 remain **In Progress**; first checkpoint is a working local scaffold plus exact workbook mapping and source-row validation.
+- Inspected actual code: Git is initialized (no commits), Python 3.12.14 virtualenv exists, backend contains only package markers, frontend is the untouched React/Vite starter, migration draft exists. No Python application dependencies are installed yet; importing FastAPI failed with ModuleNotFoundError. Node v26.12.0 / npm 11.20.0 available. requirements.lock exists; frontend lock does not yet exist.
+- Supabase remains explicitly deferred. No live persistence, migrations or readiness will be claimed. No credentials were read or invented.
+- File ownership: PROJECT.md, config/, backend/, scripts/, docs/, README.md and frontend/ for setup; existing source workbook/PDF/ZIP/reference fixtures preserved.
+- Progress at resume: **4/36 Completed (11.1%)**, **2 In Progress**, **29 Pending**, **1 Blocked**; application **0/32**. Older checkpoints below are historical and will be reconciled after verification.
+- Next: install locked dependencies, inspect Readme/Rules and all workbook headers/enums, record exact mapping, add startup/validation commands, run acceptance checks.
+
+### Development checkpoint - 2026-11-28 11:54 IST
+
+- Python lock installed successfully after sandbox DNS failure and approved network retry (36 packages). npm also hit ENOTFOUND; stopped the retrying process and requested the scoped installation retry. Python 3.12.14, Node 26.12.0, npm 11.20.0.
+- Workbook Readme and Rules R1-R6 read directly. Measured 60 components / 107 dependencies / 600 telemetry / 36 changes / 6 rules; SHA-256 `d1a3f28acefc0f6ed7514d982adc0a7857c43cb5e62e8bbdc9a556a3441bc365`. Six domains. Source is unchanged.
+- Decisions: provider-to-consumer; root High is included in public-rule outputs; contract filter on first hop only. Ambiguities to expose: Schema incompatible -> Data, and ordering of Uncertain versus Degraded. Use High > Degraded > Uncertain for local preview, explicitly unverified; do not enable official benchmark/saved simulations on this assumption. Telemetry has no contract field and must not add benchmark edges or upgrade dependency evidence.
+- Next checkpoint expands within the approved design to SPEC-01, GRAPH-01, GRAPH-02 and POL-01 implementation. All are **In Progress** under the same owner before code changes. DATA-01/DATA-02 parser work can be prepared but remain **In Progress** until database import acceptance is possible. SET-02 is **Blocked** on user-supplied Supabase configuration; no connection attempt.
+- Planned files: backend/schemas.py, settings.py, ingest.py, engine/graph.py, engine/policy.py, tests/, scripts/validate_workbook.py, config/workbook_mapping.json, fixtures/public_rule_cases.json, docs/evaluation.md, README.md; local frontend startup view. Keep simulation persistence deferred; no substitute database.
+- Register status/counts will be synchronized in this checkpoint: 4 Completed, 8 In Progress, 23 Pending, 1 Blocked (36 total).
+
+### Implementation checkpoint - canonical input and graph core
+
+- Added backend/schemas.py (typed source/component/edge/change/preview contracts, explicit missing-scope normalization), backend/ingest.py (read-only validation with exact rows, formula rejection, UTC-offset-aware IST observations, duplicate/dangling checks), backend/engine/graph.py (frozen keyed MultiDiGraph, structural BFS, cycle groups) and backend/engine/policy.py (finite-state public-rule preview with root inclusion, first-hop scope and separate shortest/risk witnesses).
+- Policy remains unverified and is separated from future saved benchmark API. Telemetry never changes the 107 declared benchmark edges. No persistence layer or migration was executed.
+- Verification pending: generate exact reviewed mapping, add meaningful input/graph/rule/startup tests, then run against source workbook. Work is In Progress and earns no completion credit yet.
+
+### Implementation checkpoint - mapping and local startup
+
+- Added exact config/workbook_mapping.json, separate config/exploratory_policy.json, two manually traced public fixtures (CH001 and CH003), repeatable scripts/validate_workbook.py, server-only settings and FastAPI liveness/readiness/setup routes. First source validation command completed successfully and wrote work/validation/workbook_audit.json; detailed checks follow.
+- frontend/package-lock.json now exists; npm installed 28 packages successfully after approved network access. Both install failures/recoveries are resolved.
+- FastAPI readiness deliberately remains 503, even if a URI is entered, until persistence/dataset checks are implemented and verified. Setup only reports workbook audit metadata; no saved simulation API exists.
+- Public preview is CLI-only and always labeled unverified/not persisted. Baseline exploratory reference remains separate; POL-02 is still Pending.
+
+### Frontend setup checkpoint
+
+- Preparing local data-foundation view under SET-01: actual audit metadata, loading/retry/error states and pending Supabase status. This is not UI-01's simulation form/table.
+- Applying Sites local-only workflow; no registration, source upload or publication. Initial frontend patch was rejected because the patch tool forbids delete/add on one path in a single patch; no files changed. Retry with separate replacement operations, then build/browser checks.
+
+### Verification preparation checkpoint
+
+- Frontend replacements and local proxy/title/favicon are now applied successfully. System fonts are used; no external asset/network dependency for rendering.
+- Added backend/tests/conftest.py, test_graph_policy.py, test_ingest.py and test_startup.py. Coverage includes R4 precedence, weakest/strongest paths, cycle/parallel/direction/scope behavior, stable witnesses, source formulas/duplicates/invalid fields/rule drift, and honest readiness/secret redaction. Source mutation tests write disposable XML fixtures only.
+- Measured audit: 819 source records; 600 resolved observations covering 105 component pairs; two declared pairs without observations; no observed-only pairs; two cycle groups (S032/S037 and S042/S047). Counts match Readme; no source warnings. The 18 illustrative reference tests pass unchanged. Application suite and frontend build results next.
+
+### Test checkpoint
+
+- Application suite: **46 passed in 0.96s**. One upstream Starlette warning deprecates HTTPX in its TestClient in favor of httpx2; current tests work with the pinned lock. No dependency churn solely to silence it.
+- Frontend: `npm run build` passed (TypeScript + Vite 8.4.0). Development server starts on http://127.0.0.1:5173/.
+- Backend startup completes, but sandbox denied binding port 8000. Requested the scoped local-server retry; this is an environment restriction, not an application startup failure. Browser acceptance remains pending.
+- Review follow-up before acceptance: guard Readme timezone semantics against drift, handle optional metadata deterministically, and add adversarial tests for those cases. Documentation/recovery reconciliation follows verification.
+
+### Acceptance evidence checkpoint - 2026-11-28 12:08 IST
+
+- Added Readme timezone drift guard and optional-metadata audit handling. Updated suite: **48 passed in 0.92s**, one upstream warning. Evidence: work/validation/pytest.xml. Source workbook audit and 18 reference checks remain valid.
+- Live API server started successfully after scoped permission. Safari desktop showed actual source counts/rules and a successful Refresh status interaction. Safari 390×844 responsive preview showed a fitting top section/banner/two-column metrics. A subsequent mobile scroll call failed with noWindowsAvailable; no lower-mobile/full accessibility claim.
+- Added README.md, docs/evaluation.md and scripts/check_project.py. Pinned version selectors to the tested Python 3.12.14 / Node 26.12.0. Current docs describe actual startup and no database readiness, preserve unresolved rule assumptions, and distinguish previews from saved analyses.
+- Reconcile status now: MAP-01 and SET-01 meet acceptance; GRAPH-01/GRAPH-02 meet graph acceptance. SPEC-01 remains partial (final persisted/exploratory response contract needed). POL-01 remains partial/unverified. DATA-01/DATA-02 parsing is tested but database import acceptance is outstanding. Next: synchronize register/totals/handover, run documentation check, verify read-only HTTP and cleanly stop owned preview processes.
+
+## Active setup checkpoint - 2026-11-28 11:39 IST
+
+User authorized resolving Desktop readiness issues and adding the supplied workbook. Supabase configuration is explicitly deferred until the user provides it. Target root is `/Users/ankit/Desktop/24`; older state below is being reconciled and is historical until this checkpoint closes.
+
+- SET-01: In Progress - Git, Python 3.12 virtualenv, React/Vite scaffold, restored references and runnable setup checks.
+- MAP-01: In Progress - public workbook is present. Read sheet names dynamically; the initial exact `README` lookup failed because the sheet uses different casing. No source data was changed.
+- Documentation correction in progress: keep PROJECT.md only; supersede PROJECT_STATE.md instructions and old root paths.
+- Actual workbook Rules R1-R6 already expose important differences: root High; labels High/Degraded/Uncertain; contract type filter on first hop only. Do not apply illustrative rules as official rules.
+- Next: finish exact README/rule inspection, record mappings and validate all source rows; restore assets and install dependencies.
+
+
+### Supabase configuration supplied
+
+User supplied Session pooler admin access. SET-02 In Progress, owner Codex. Store only in ignored .env; check encrypted read-only connection before any migration. Password rotation advised because it appeared in chat. No secret values recorded here. Next: validate admin TLS, then prepare restricted-role setup. Totals: 8 Completed / 5 In Progress / 23 Pending / 0 Blocked.
+
+### Database checkpoint (current turn)
+
+User-supplied admin Session pooler URI connected over client TLS. `scripts/bootstrap_supabase.py` applied `supabase/migrations/001_initial.sql`, created `impactlens_api` with a generated password in ignored `.env`, and verified runtime schema/table grants. Admin password was exposed in chat; rotate it after setup and update IMPORT_DATABASE_URL, then recheck. No password stored in tracked files or logs. Workbook import and readiness remain pending.

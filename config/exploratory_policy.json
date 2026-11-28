@@ -1,0 +1,17 @@
+{
+  "id": "illustrative-v1",
+  "mode": "exploratory",
+  "status": "unverified",
+  "labels_strongest_first": ["HIGH", "MEDIUM", "LOW"],
+  "unavailable_or_incompatible_seed": "HIGH",
+  "compatible_seed": "LOW",
+  "transitions": {
+    "hard": "retain consequence",
+    "soft": "cap consequence at MEDIUM",
+    "unknown": "retain possible consequence and mark semantic uncertainty"
+  },
+  "missing_scope": null,
+  "root_included": false,
+  "evidence_order": ["UNKNOWN", "WEAK", "MEDIUM", "STRONG"],
+  "implementation": "Reference only in work/blueprint/design_check.py; application integration remains POL-02. Never substitute for public rules."
+}

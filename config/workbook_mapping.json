@@ -1,0 +1,138 @@
+{
+  "mapping_version": "ps04-public-v1",
+  "source_filename": "PS04_Before_It_Breaks.xlsx",
+  "source_sha256": "d1a3f28acefc0f6ed7514d982adc0a7857c43cb5e62e8bbdc9a556a3441bc365",
+  "headers": {
+    "Readme": [
+      "INNOVEDAM 2026 | PS04_Before_It_Breaks",
+      "SYNTHETIC / PARTICIPANT"
+    ],
+    "Components": [
+      "component_id",
+      "name",
+      "domain",
+      "type",
+      "criticality",
+      "version",
+      "owner"
+    ],
+    "Dependencies": [
+      "edge_id",
+      "consumer_id",
+      "provider_id",
+      "contract_type",
+      "strength",
+      "evidence"
+    ],
+    "Telemetry": [
+      "observation_id",
+      "timestamp",
+      "consumer_id",
+      "provider_id",
+      "calls",
+      "status",
+      "latency_ms"
+    ],
+    "Changes": [
+      "change_id",
+      "component_id",
+      "change_type",
+      "description",
+      "urgency"
+    ],
+    "Rules": [
+      "rule",
+      "description"
+    ]
+  },
+  "expected_counts": {
+    "Components": 60,
+    "Dependencies": 107,
+    "Telemetry": 600,
+    "Changes": 36,
+    "Rules": 6
+  },
+  "direction": {
+    "source": "consumer relies on provider",
+    "canonical": "provider_to_consumer",
+    "telemetry": "provider_id -> consumer_id; no caller reversal needed for these explicit column names"
+  },
+  "strengths": {
+    "Hard": "hard",
+    "Soft": "soft",
+    "Unknown": "unknown"
+  },
+  "evidence_values": [
+    "Confirmed",
+    "Observed",
+    "Inferred"
+  ],
+  "contract_types": [
+    "API",
+    "Data",
+    "Event",
+    "Auth"
+  ],
+  "change_types": {
+    "Unavailable": {
+      "type": "unavailable",
+      "contract_key": null
+    },
+    "API incompatible": {
+      "type": "incompatible",
+      "contract_key": "API"
+    },
+    "Schema incompatible": {
+      "type": "incompatible",
+      "contract_key": "Data"
+    },
+    "Event incompatible": {
+      "type": "incompatible",
+      "contract_key": "Event"
+    },
+    "Auth incompatible": {
+      "type": "incompatible",
+      "contract_key": "Auth"
+    }
+  },
+  "rules": {
+    "R1": "Dependency direction: consumer relies on provider; impact traverses provider to consumer.",
+    "R2": "Unavailable affects all first-hop contract types. Incompatible affects matching type only (API, Data, Event, Auth).",
+    "R3": "After first hop, all downstream contract types may be exposed.",
+    "R4": "Hard confirmed/observed = High; Unknown or Inferred = Uncertain; Soft confirmed/observed = Degraded.",
+    "R5": "Path risk is weakest link; strongest path wins; root High. Cycles must terminate.",
+    "R6": "Outputs are simulated risk exposure, not real outage predictions."
+  },
+  "risk_order_strongest_first": [
+    "High",
+    "Degraded",
+    "Uncertain"
+  ],
+  "rule_status": "unverified",
+  "root_included": true,
+  "filter_contract_on_first_hop_only": true,
+  "timestamp_timezone": "Asia/Kolkata",
+  "time_convention": "ISO local timestamps (IST); durations in minutes.",
+  "telemetry_policy": {
+    "add_benchmark_edges": false,
+    "upgrade_dependency_evidence": false,
+    "unresolved_rows": "retain with warning",
+    "freshness": "no present-day freshness claim; synthetic observation dates only"
+  },
+  "missing_scope": "None, empty string and legacy * normalize to null; null is not a real contract and blocks public-rule preview",
+  "assumptions": {
+    "A1": "R5 does not explicitly rank Uncertain versus Degraded. Preview assumes High > Degraded > Uncertain; organizer confirmation is pending.",
+    "A2": "Changes uses Schema incompatible while R2 lists Data. Preview maps Schema incompatible to Data; organizer confirmation is pending.",
+    "A3": "Root High is returned at depth 0. Downstream counts exclude root; total and risk-label counts include it.",
+    "A4": "Telemetry provides component pairs without contract type. It remains evidence only and does not modify benchmark topology or R4 evidence labels.",
+    "A5": "No dataset as-of is declared. ISO local timestamps are interpreted as IST as stated by Readme; no synthetic present-day freshness score."
+  },
+  "source_ranges": {
+    "readme": "Readme!A1:B11",
+    "rules": "Rules!A1:B7",
+    "components": "Components!A1:G61",
+    "dependencies": "Dependencies!A1:F108",
+    "telemetry": "Telemetry!A1:G601",
+    "changes": "Changes!A1:E37"
+  }
+}

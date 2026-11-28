@@ -1,0 +1,153 @@
+"""Local-first impact simulation API backed by a private Supabase snapshot."""
+
+import logging
+from contextlib import asynccontextmanager
+from uuid import UUID
+
+import psycopg
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from backend.engine.policy import preview
+from backend.repository import Repository
+from backend.schemas import SimulationRequest
+from backend.settings import Settings
+from scripts.validate_workbook import inspect
+
+logger = logging.getLogger(__name__)
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    config = settings or Settings()
+    database_url = config.database_url.get_secret_value()
+    repo = Repository(database_url) if database_url else None
+
+    def require_repo() -> Repository:
+        if repo is None:
+            raise HTTPException(503, "Database is not configured")
+        return repo
+
+    def database_error(exc: Exception):
+        logger.warning("Database operation failed (%s)", type(exc).__name__)
+        raise HTTPException(503, "Database is unavailable") from None
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        try:
+            app.state.workbook = inspect(config.resolved_workbook_path)
+            app.state.workbook_error = None
+        except Exception as exc:  # noqa: BLE001 - startup audit must never leak raw paths or secrets
+            # Expose no local path, connection string or raw exception through HTTP/logs.
+            logger.warning("Workbook startup validation failed (%s)", type(exc).__name__)
+            app.state.workbook = None
+            app.state.workbook_error = "Workbook validation failed; run the local validation command."
+        yield
+
+    app = FastAPI(title="ImpactLens", version="0.1.0", lifespan=lifespan)
+    app.add_middleware(CORSMiddleware, allow_origins=config.allowed_origins,
+                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+    @app.get("/api/v1/health/live")
+    def live():
+        return {"status": "alive", "service": "ImpactLens"}
+
+    @app.get("/api/v1/health/ready")
+    def ready():
+        if repo is None:
+            return JSONResponse(status_code=503, content={"status": "not_ready", "database": "not_configured", "benchmark_enabled": False})
+        try:
+            datasets = repo.datasets()
+            selected = next((d for d in datasets if str(d["id"]) == config.default_dataset_id), None)
+            rules = repo.rulesets(selected["id"]) if selected else []
+            valid_rule = any(str(r["id"]) == config.default_rule_set_id for r in rules)
+            if selected and valid_rule:
+                return {"status": "ready", "database": "connected", "dataset_id": selected["id"],
+                        "rule_set_id": config.default_rule_set_id, "benchmark_enabled": False}
+        except (psycopg.Error, OSError, ValueError) as exc:
+            logger.warning("Readiness check failed (%s)", type(exc).__name__)
+        return JSONResponse(status_code=503, content={"status": "not_ready", "database": "configured_not_verified", "benchmark_enabled": False})
+
+    @app.get("/api/v1/setup")
+    def setup():
+        readiness = ready()
+        return {
+            "stage": "simulation", "service": "ImpactLens", "persistence_ready": isinstance(readiness, dict) and readiness.get("status") == "ready",
+            "benchmark_enabled": False, "workbook": app.state.workbook,
+            "workbook_error": app.state.workbook_error,
+            "default_dataset_id": config.default_dataset_id or None,
+            "default_rule_set_id": config.default_rule_set_id or None,
+        }
+
+    @app.get("/api/v1/datasets")
+    def datasets():
+        try:
+            return require_repo().datasets()
+        except psycopg.Error as exc:
+            database_error(exc)
+
+    @app.get("/api/v1/rulesets")
+    def rulesets(dataset_id: UUID):
+        try:
+            return require_repo().rulesets(dataset_id)
+        except psycopg.Error as exc:
+            database_error(exc)
+
+    @app.get("/api/v1/graph")
+    def graph(dataset_id: UUID):
+        try:
+            components, dependencies = require_repo().graph_data(dataset_id)
+            if not components:
+                raise HTTPException(404, "Dataset not found")
+            return {"dataset_id": dataset_id, "direction": "provider_to_consumer",
+                    "components": components, "dependencies": dependencies}
+        except psycopg.Error as exc:
+            database_error(exc)
+
+    @app.get("/api/v1/practice-changes")
+    def practice_changes(dataset_id: UUID):
+        try:
+            return require_repo().practice_changes(dataset_id)
+        except psycopg.Error as exc:
+            database_error(exc)
+
+    @app.get("/api/v1/evidence-gaps")
+    def gaps(dataset_id: UUID):
+        try:
+            return require_repo().evidence_gaps(dataset_id)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from None
+        except psycopg.Error as exc:
+            database_error(exc)
+
+    @app.post("/api/v1/simulations")
+    def simulate(request: SimulationRequest):
+        repository = require_repo()
+        try:
+            repository.validate_ruleset(request)
+            graph = repository.graph(request.dataset_id)
+            if request.component_id not in graph:
+                raise HTTPException(404, "Component not found in dataset")
+            result = preview(graph, request.component_id, request.change)
+            return repository.save_run(request, result)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from None
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from None
+        except psycopg.Error as exc:
+            database_error(exc)
+
+    @app.get("/api/v1/simulations/{run_id}")
+    def simulation(run_id: UUID):
+        try:
+            result = require_repo().run(run_id)
+            if result is None:
+                raise HTTPException(404, "Simulation not found")
+            return result
+        except psycopg.Error as exc:
+            database_error(exc)
+
+    return app
+
+
+app = create_app()

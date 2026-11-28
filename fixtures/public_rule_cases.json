@@ -1,0 +1,22 @@
+{
+  "source_sha256": "d1a3f28acefc0f6ed7514d982adc0a7857c43cb5e62e8bbdc9a556a3441bc365",
+  "provenance": "Manually traced from supplied public Dependencies/Changes/Rules. These are not organizer answer-key results.",
+  "cases": [
+    {
+      "change_id": "CH001",
+      "component_id": "S036",
+      "change": {"type": "unavailable"},
+      "expected_pairs": {"S036": "High", "S033": "Degraded"},
+      "witnesses": {"S036": [], "S033": ["L060"]},
+      "reason": "Changes!2 selects S036 unavailable. Its only outgoing dependency is L060 (Dependencies!61), S036 -> S033, Event/Soft/Confirmed. R4 gives Degraded. S033 has no outgoing dependencies. R5 includes S036 High."
+    },
+    {
+      "change_id": "CH003",
+      "component_id": "S002",
+      "change": {"type": "incompatible", "contract_key": "Event"},
+      "expected_pairs": {"S002": "High", "S003": "High"},
+      "witnesses": {"S002": [], "S003": ["L007"]},
+      "reason": "Changes!4 selects S002 Event incompatible. L007 (Dependencies!8), S002 -> S003, is Event/Hard/Observed. First-hop L003 Data and L102 API are excluded by R2. S003 has no outgoing dependencies. Root remains High."
+    }
+  ]
+}

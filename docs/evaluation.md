@@ -1,0 +1,71 @@
+# Evaluation evidence and interpretation register
+
+This file records reproducible technical evidence. Current task status and next actions live only in [PROJECT.md](../PROJECT.md).
+
+## Live integration update — 28 November 2026, 13:57 IST
+
+The private Supabase `impactlens` schema and restricted runtime role were verified over TLS. The public workbook was published with 60 components, 107 dependencies, 819 source rows and 36 practice changes. Reimport returned the same snapshot (`created:false`). An injected FK failure after snapshot insertion rolled back without leaving a dataset row. The runtime can SELECT topology and INSERT simulation runs, but cannot INSERT/UPDATE/DELETE components; `anon` and `authenticated` lack schema USAGE.
+
+The live smoke passed readiness, graph/practice counts, telemetry evidence gaps (105 observed pairs, zero undeclared pairs, two declared pairs not seen in the sample), saved-run idempotency/retrieval and benchmark-mode rejection. The browser accepted CH001 submit, the focused provider-to-consumer graph, full graph toggle, table/explanation, and saved-run URL reload. The TypeScript/Vite build and 49 Python tests pass; Ruff passes. The source audit and older startup verification below remain historical evidence. The old “not verified” section at the end is superseded for Supabase connectivity, import rollback, saved runs and interactive graph.
+
+## Source audit — 28 November 2026
+
+Source SHA-256: `d1a3f28acefc0f6ed7514d982adc0a7857c43cb5e62e8bbdc9a556a3441bc365`.
+
+`Readme!A1:B11`, `Rules!A1:B7` and all source rows were inspected. `config/workbook_mapping.json` records exact headers, enums, change types, rule text and source ranges. Source file is unchanged. Formula/error cells are rejected with location; cached formula values are never trusted. Duplicate topology/change/observation/rule IDs and dangling topology/change endpoints are rejected. Unresolved telemetry is retained with a warning.
+
+| Sheet | Measured rows | Declared in Readme |
+|---|---:|---:|
+| Components | 60 | 60 |
+| Dependencies | 107 | 107 |
+| Telemetry | 600 | 600 |
+| Changes | 36 | 36 |
+| Rules | 6 | 6 |
+
+819 non-header source records include the ten Readme rows. Six domains contain ten components each. Dependencies: 67 Hard, 28 Soft, 12 Unknown; evidence: 34 Confirmed, 49 Observed, 24 Inferred. Impact direction is provider to consumer. Parallel edges are preserved by stable edge IDs even though this workbook has one dependency per component pair.
+
+All 600 observations have resolvable component endpoints. They cover 105 distinct pairs, leaving two declared pairs without observations; no observed pair is absent from declared topology. This says nothing about unobserved dependencies being absent. Telemetry has no contract field and neither adds benchmark edges nor upgrades the dependency sheet's evidence. Local IST observation timestamps range from 2026-08-01 12:11 to 2026-10-30 01:57. No dataset as-of or present-day freshness score is invented.
+
+Strongly connected cycle groups: S032/S037 and S042/S047. The graph uses bounded state traversal rather than enumerating all simple paths.
+
+## Public rules and unresolved interpretations
+
+- R1: impact traverses provider to consumer.
+- R2/R3: Unavailable admits every first-hop type; incompatible admits the selected type only on the first hop; later hops admit all contract types.
+- R4: Unknown strength or Inferred evidence gives Uncertain. Hard with Confirmed/Observed gives High; Soft with Confirmed/Observed gives Degraded.
+- R5: weakest link per path, strongest path across alternatives, root High, cycles terminate.
+- R6: simulated exposure is not a guaranteed outage.
+
+| Interpretation | Current preview choice | Remaining confirmation |
+|---|---|---|
+| R5 does not explicitly compare Uncertain with Degraded | High > Degraded > Uncertain | Organizer definition needed before official validation |
+| Changes says Schema incompatible; R2 says Data | Schema incompatible selects Data | Organizer confirmation needed |
+| Root output/counts | Include root High at depth 0; downstream direct/indirect counts exclude root | Total/risk counts explicitly include root to avoid ambiguity |
+| Missing scope | `None`, blank and legacy `*` normalize to null | Public preview refuses unknown contract/evidence; no invented contract |
+| Returning to root through a cycle | Root stays High and is not re-expanded | Prevent a cycle from bypassing the first-hop contract filter |
+
+The rule set is **unverified**; official benchmark mode is disabled. Two manual checks and synthetic invariants establish implementation behavior, not an organizer score.
+
+## Two manual traces
+
+**CH001** (`Changes!A2:E2`): S036 Unavailable. Its only outgoing edge is L060 (`Dependencies!A61:F61`), S036 → S033, Event/Soft/Confirmed. R4 makes S033 Degraded. S033 has no outgoing edges. R5 retains S036 High. Expected pairs: S036/High and S033/Degraded.
+
+**CH003** (`Changes!A4:E4`): S002 Event incompatible. L007 (`Dependencies!A8:F8`) exposes S003 through Event/Hard/Observed. L003 Data and L102 API are excluded by R2. S003 has no outgoing edges. Expected pairs: S002/High and S003/High.
+
+These traces are independently written fixtures in `fixtures/public_rule_cases.json`; they are not extracted from an answer workbook. All 36 public changes additionally pass bounded-state and connected-witness invariant checks. No recall/precision score is claimed.
+
+## Verification performed
+
+- `python -m pytest -q --junitxml=work/validation/pytest.xml`: **48 passed**, 0 failures, 0.92 s. One upstream Starlette TestClient/HTTPX deprecation warning; locked dependencies remain functional.
+- `npm --prefix frontend run build`: TypeScript and Vite production build passed.
+- `python work/blueprint/design_check.py`: **18 passed** for the separate illustrative reference.
+- Safari desktop: actual 60/107/600/36 source counts, pending Supabase status and rules visible; Refresh status reloads data successfully.
+- After stopping the owned API process, Refresh status displayed the expected backend-unavailable message and Retry connection button. Both temporary servers were stopped after verification, responsive mode exited and only the task-created preview tab closed.
+- Safari responsive preview at **390 × 844**: top layout, wrapped heading, pending-state banner and two-column metrics fit. This is a startup-page visual check, not full mobile or simulation-workflow acceptance. A later mobile scroll inspection returned `noWindowsAvailable`; lower mobile panels were not visually verified.
+- Backend liveness and setup HTTP contracts passed through TestClient; readiness returns 503 both without configuration and with an unverified test-only secret marker. No marker appears in response/OpenAPI output. CORS limits origins; it is not authentication.
+
+Recorded environment: Python 3.12.14, Node 26.12.0, npm 11.20.0, FastAPI 0.165.0, NetworkX 3.7, openpyxl 3.1.5, React 19.3.1, TypeScript 7.0.2, Vite 8.4.0. Follow existing locks rather than upgrading during the build.
+
+Still not verified: concurrent idempotency, old-version isolation, benchmark export, full keyboard/error-state workflow, official benchmark accuracy, hosted access controls or end-to-end latency. The ordinal evidence field is implemented for selected witnesses; a broader confidence/freshness policy remains open.
+
+Implementation references checked: [NetworkX MultiDiGraph](https://networkx.org/documentation/stable/reference/classes/multidigraph.html), [Pydantic models](https://docs.pydantic.dev/latest/concepts/models/), [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/).
