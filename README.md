@@ -56,6 +56,8 @@ npm --prefix frontend run build
 
 The live smoke checks readiness, counts (60 components, 107 dependencies, 36 practice changes), saved/retrieved idempotent runs, evidence fields, and the benchmark guard. It requires a working `.env` and network. Unit tests run without Supabase. `scripts/validate_workbook.py` audits the untouched workbook and can generate local rule previews.
 
+For an opt-in live dataset-version isolation check, run `.venv/bin/python -m scripts.check_snapshot_isolation`. It publishes a deterministic workbook variant as a second immutable Supabase snapshot on first use, verifies that the original graph and saved run remain unchanged, and reuses that variant on later runs. It never edits the supplied workbook or prints credentials.
+
 Use `.venv/bin/python -m scripts.benchmark --runs 10 --output work/validation/latency.json` to measure pure graph computation and saved-run API replay against the live database. On this machine, a 4-connection pool measured 0.49 s p50 / 0.71 s p95 for the live API replay; this is local engineering evidence, not an official score.
 
-Known limits: public R5 does not clearly order Uncertain against Degraded, and Schema-incompatible-to-Data scope remains an explicit mapping assumption. The engine labels its rule set unverified; no held-out answer file was used. The current UI/API are local-demo scope; hosted authentication, benchmark export, and full browser acceptance are pending.
+Known limits: the user-approved working R5 order and first-hop Schema-incompatible-to-Data mapping still need organizer confirmation. The preview records an uncertain alternative witness separately from the displayed consequence, but the dedicated possible-risk/confidence engine is pending. The rule set remains unverified; no held-out answer file was used. The current UI/API are local-demo scope; hosted authentication, benchmark export, and full browser acceptance are pending.

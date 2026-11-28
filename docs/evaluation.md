@@ -2,6 +2,18 @@
 
 This file records reproducible technical evidence. Current task status and next actions live only in [PROJECT.md](../PROJECT.md).
 
+## Mixed-path uncertainty witness — 28 November 2026, 15:27 IST
+
+Public preview engine `public-preview-0.6` now writes result schema 4 with optional `uncertain_edge_path` and `uncertain_source_ids`. This records an admitted uncertain path separately from the strongest risk witness. It preserves the user-approved working R5 display policy without claiming organizer confirmation. When both paths exist, the supported Degraded label remains visible and `uncertainty_any=true`.
+
+On the public workbook, CH009 reaches S011 through a Degraded witness `L008 → L018` and an uncertain alternative `L008 → L029 → L017`. A live Supabase POST saved this result; GET replay and exploratory CSV retained the alternative path/source IDs. In the browser, selecting commerce-gateway displayed Degraded, the uncertainty flag, both witness paths and uncertain source rows. A previously stored schema-3 run still loaded, with empty optional alternative-witness fields. Full Python suite: 49 passed; Ruff and Vite production build passed. The preview remains unverified, and this does not complete the dedicated exploratory policy or confidence engine.
+
+## Snapshot-version isolation — 28 November 2026, 15:21 IST
+
+`python -m scripts.check_snapshot_isolation` passed against the live Supabase project. The opt-in check made a disposable copy of the supplied workbook with only `Components!B2` renamed, then published it as a second immutable dataset. Both snapshots were queryable with 60 components and 107 dependencies; exactly one component name differed. The original dataset graph and previously saved run remained byte-for-byte equal through API retrieval and replay. A simulation against the variant received different dataset/rule/run IDs. A second execution returned `variant_created=False`, proving the variant import was idempotent. The original workbook was not modified.
+
+This check creates a persistent second dataset and saved run on first execution. It verifies isolation for this one controlled variant, not every possible migration or concurrent importer scenario. The script prints no connection strings or raw source payloads.
+
 ## Live integration update — 28 November 2026, 13:57 IST
 
 The private Supabase `impactlens` schema and restricted runtime role were verified over TLS. The public workbook was published with 60 components, 107 dependencies, 819 source rows and 36 practice changes. Reimport returned the same snapshot (`created:false`). An injected FK failure after snapshot insertion rolled back without leaving a dataset row. The runtime can SELECT topology and INSERT simulation runs, but cannot INSERT/UPDATE/DELETE components; `anon` and `authenticated` lack schema USAGE.
@@ -45,8 +57,8 @@ Strongly connected cycle groups: S032/S037 and S042/S047. The graph uses bounded
 
 | Interpretation | Current preview choice | Remaining confirmation |
 |---|---|---|
-| R5 does not explicitly compare Uncertain with Degraded | High > Degraded > Uncertain | Organizer definition needed before official validation |
-| Changes says Schema incompatible; R2 says Data | Schema incompatible selects Data | Organizer confirmation needed |
+| R5 does not explicitly compare Uncertain with Degraded | User-approved working display: High > Degraded > Uncertain, with uncertain alternative retained separately | Organizer definition needed before official validation |
+| Changes says Schema incompatible; R2 says Data | User-approved working map: Schema incompatible selects Data on the first hop only | Organizer confirmation needed |
 | Root output/counts | Include root High at depth 0; downstream direct/indirect counts exclude root | Total/risk counts explicitly include root to avoid ambiguity |
 | Missing scope | `None`, blank and legacy `*` normalize to null | Public preview refuses unknown contract/evidence; no invented contract |
 | Returning to root through a cycle | Root stays High and is not re-expanded | Prevent a cycle from bypassing the first-hop contract filter |
@@ -73,6 +85,6 @@ These traces are independently written fixtures in `fixtures/public_rule_cases.j
 
 Recorded environment: Python 3.12.14, Node 26.12.0, npm 11.20.0, FastAPI 0.165.0, NetworkX 3.7, openpyxl 3.1.5, React 19.3.1, TypeScript 7.0.2, Vite 8.4.0. Follow existing locks rather than upgrading during the build.
 
-Still not verified: old-version isolation, official benchmark export, full keyboard/error-state workflow, official benchmark accuracy or hosted access controls. The ordinal evidence field is implemented for selected witnesses; a broader confidence/freshness policy remains open.
+Still not verified: official benchmark export, full keyboard/error-state workflow, official benchmark accuracy or hosted access controls. The ordinal evidence field is implemented for selected witnesses; a broader confidence/freshness policy remains open.
 
 Implementation references checked: [NetworkX MultiDiGraph](https://networkx.org/documentation/stable/reference/classes/multidigraph.html), [Pydantic models](https://docs.pydantic.dev/latest/concepts/models/), [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/).

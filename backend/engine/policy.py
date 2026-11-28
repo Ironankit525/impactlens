@@ -51,8 +51,12 @@ def preview(graph: nx.MultiDiGraph, root: str, change: Change) -> PreviewResult:
         admitted = [(rank, path) for (node, rank), path in paths.items() if node == component_id]
         risk, witness = max(admitted, key=lambda item: item[0])
         shortest = min((path for _, path in admitted), key=lambda path: (len(path), path))
+        uncertain_witness = min((path for rank, path in admitted if rank == RANK["Uncertain"]),
+                                key=lambda path: (len(path), path), default=())
         classification = "root" if component_id == root else "direct" if len(shortest) == 1 else "indirect"
         sources = tuple(sorted({source for edge_id in witness for source in edges[edge_id].source_ids}))
+        uncertain_sources = tuple(sorted({source for edge_id in uncertain_witness
+                                          for source in edges[edge_id].source_ids}))
         evidence = min((EVIDENCE[edges[edge_id].evidence] for edge_id in witness), default=0)
         known = max((candidate for candidate, _ in admitted if candidate > 1), default=None)
         action = ("Review the proposed change and validate its contract." if classification == "root" else
@@ -61,13 +65,16 @@ def preview(graph: nx.MultiDiGraph, root: str, change: Change) -> PreviewResult:
         impacts.append(Impact(
             component_id=component_id, risk_label=LABEL[risk], classification=classification,
             structural_depth=len(structural[component_id]), minimum_depth=len(shortest),
-            shortest_edge_path=shortest, risk_edge_path=witness, source_ids=sources,
+            shortest_edge_path=shortest, risk_edge_path=witness, uncertain_edge_path=uncertain_witness,
+            source_ids=sources, uncertain_source_ids=uncertain_sources,
             rule_ids=("R5", "R6") if classification == "root" else ("R1", "R2", "R3", "R4", "R5", "R6"),
             uncertainty_any=any(rank == 1 for rank, _ in admitted),
             evidence_strength=EVIDENCE_LABEL[evidence], known_risk=LABEL[known] if known else None,
             recommended_action=action,
             reason="Changed component is High under R5." if classification == "root" else
-                   f"Strongest admitted path is {LABEL[risk]}; weakest edge on that witness sets its label (R4/R5).",
+                   (f"Strongest admitted path is {LABEL[risk]}; weakest edge on that witness sets its label (R4/R5)."
+                    + (" Another admitted path is Uncertain; inspect its separate witness."
+                       if uncertain_witness and risk > RANK["Uncertain"] else "")),
         ))
     impacts.sort(key=lambda impact: (impact.minimum_depth, impact.component_id))
     counts = {

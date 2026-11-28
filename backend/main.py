@@ -169,13 +169,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             writer = csv.writer(out)
             writer.writerow(("run_id", "dataset_id", "rule_set_id", "mode", "rule_status",
                              "component_id", "risk_label", "classification", "minimum_depth",
-                             "uncertainty_any", "evidence_strength", "risk_edge_path", "source_ids"))
+                             "uncertainty_any", "evidence_strength", "risk_edge_path", "source_ids",
+                             "uncertain_edge_path", "uncertain_source_ids"))
             for impact in saved["result"]["impacts"]:
                 writer.writerow((str(saved["id"]), str(saved["dataset_id"]), str(saved["rule_set_id"]),
                                  "exploratory", saved["result"]["rule_status"], impact["component_id"],
                                  impact["risk_label"], impact["classification"], impact["minimum_depth"],
                                  impact["uncertainty_any"], impact.get("evidence_strength", ""),
-                                 ";".join(impact["risk_edge_path"]), ";".join(impact["source_ids"])))
+                                 ";".join(impact["risk_edge_path"]), ";".join(impact["source_ids"]),
+                                 ";".join(impact.get("uncertain_edge_path", ())),
+                                 ";".join(impact.get("uncertain_source_ids", ()))))
             return FastAPIResponse(out.getvalue(), media_type="text/csv", headers={
                 "Content-Disposition": f'attachment; filename="impactlens-exploratory-{run_id}.csv"',
                 "X-ImpactLens-Rule-Status": "unverified",

@@ -113,7 +113,9 @@ class Impact(Model):
     minimum_depth: int = Field(ge=0)
     shortest_edge_path: tuple[str, ...]
     risk_edge_path: tuple[str, ...]
+    uncertain_edge_path: tuple[str, ...] = ()
     source_ids: tuple[str, ...]
+    uncertain_source_ids: tuple[str, ...] = ()
     rule_ids: tuple[str, ...]
     uncertainty_any: bool
     evidence_strength: Literal["None", "Weak", "Medium", "Strong"] = "None"
@@ -123,8 +125,8 @@ class Impact(Model):
 
 
 class PreviewResult(Model):
-    schema_version: int = 3
-    engine_version: str = "public-preview-0.5"
+    schema_version: int = 4
+    engine_version: str = "public-preview-0.6"
     rule_status: Literal["unverified"] = "unverified"
     mode: Literal["public_rule_preview"] = "public_rule_preview"
     persisted: Literal[False] = False

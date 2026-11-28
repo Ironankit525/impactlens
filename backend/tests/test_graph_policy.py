@@ -96,6 +96,10 @@ def test_weakest_link_and_strongest_path_keep_alternative_uncertainty():
     assert rows["B"].risk_label == rows["C"].risk_label == "Degraded"
     assert rows["B"].uncertainty_any and rows["C"].uncertainty_any
     assert rows["C"].risk_edge_path == ("1", "3")
+    assert rows["B"].uncertain_edge_path == ("2",)
+    assert rows["C"].uncertain_edge_path == ("2", "3")
+    assert rows["C"].uncertain_source_ids == ("fixture!2", "fixture!3")
+    assert "separate witness" in rows["C"].reason
 
 
 def test_determinism_under_shuffled_inputs():
