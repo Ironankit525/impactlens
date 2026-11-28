@@ -3,14 +3,14 @@
 ImpactLens is a local-first PS-04 pre-change impact simulator. It imports the public workbook into a private Supabase Postgres schema, traces provider-to-consumer dependencies, saves deterministic exploratory runs, and shows paths, source evidence, uncertainty, and recommended checks. It also compares declared relationships with sampled telemetry without changing benchmark topology. It does **not** claim official benchmark accuracy or predict production outages.
 
 Read [PROJECT.md](PROJECT.md) for the current task register and handover. The team plan is three members and 22 build hours.
-Current architecture and a timed walkthrough are in [docs/architecture.md](docs/architecture.md) and [docs/demo.md](docs/demo.md).
+Current architecture, timed walkthrough and release checklist are in [docs/architecture.md](docs/architecture.md), [docs/demo.md](docs/demo.md) and [docs/submission.md](docs/submission.md).
 
 ## Start the project
 
-Verified with Python 3.12 and Node 26. Dependencies are locked in `requirements.lock` and `frontend/package-lock.json`.
+Verified with Python 3.12.12/3.12.14 and Node 26. Dependencies are locked in `requirements.lock` and `frontend/package-lock.json`.
 
 ```sh
-uv venv --python 3.12.14 .venv
+uv venv --python 3.12 .venv
 uv pip sync --python .venv/bin/python --cache-dir work/cache/uv requirements.lock
 npm --prefix frontend ci --cache work/cache/npm
 .venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
@@ -35,6 +35,8 @@ The ignored `.env` in this checkout contains the admin import URL, a generated r
 
 Set `DEFAULT_DATASET_ID` and `DEFAULT_RULE_SET_ID` in `.env` to the IDs printed by the publisher. Bootstrap applies `supabase/migrations/001_initial.sql` only if the schema is absent, creates a restricted `impactlens_api` role, and saves its generated password to ignored `.env`. Keep the admin URL out of the app runtime and browser. The schema is private and `anon`/`authenticated` have no usage grants. Restrict the backend to loopback until hosted access controls are designed.
 
+This repository is packaged and accepted as a **local hackathon demo**. It has no hosted authentication layer. Do not bind it to a public interface or deploy it externally without adding an access gate, rate/body limits at the edge, managed secrets and a rotated Supabase admin password. The API rejects analysis snapshots above 5,000 nodes or 20,000 edges; these defaults are configurable through `.env`.
+
 ## API
 
 - `GET /api/v1/health/live` and `/health/ready`: process and actual database/dataset readiness.
@@ -51,14 +53,19 @@ Use the interactive FastAPI docs at http://127.0.0.1:8000/docs for exact field s
 ```sh
 .venv/bin/python -m pytest -q
 .venv/bin/python -m scripts.smoke_supabase
+.venv/bin/python -m scripts.validate_workbook --output work/validation/workbook_audit.json
 npm --prefix frontend run build
 .venv/bin/python scripts/check_project.py
 ```
 
-The live smoke checks readiness, counts (60 components, 107 dependencies, 36 practice changes), saved/retrieved idempotent runs, evidence fields, and the benchmark guard. It requires a working `.env` and network. Unit tests run without Supabase. `scripts/validate_workbook.py` audits the untouched workbook and can generate local rule previews.
+The live smoke checks readiness, counts (60 components, 107 dependencies, 36 practice changes), saved/retrieved idempotent runs, evidence fields, and the benchmark guard. It requires a working `.env` and network. Unit tests run without Supabase. `python -m scripts.validate_workbook` audits the untouched workbook and can generate local rule previews.
 
 For an opt-in live dataset-version isolation check, run `.venv/bin/python -m scripts.check_snapshot_isolation`. It publishes a deterministic workbook variant as a second immutable Supabase snapshot on first use, verifies that the original graph and saved run remain unchanged, and reuses that variant on later runs. It never edits the supplied workbook or prints credentials.
 
 Use `.venv/bin/python -m scripts.benchmark --runs 10 --output work/validation/latency.json` to measure pure graph computation and saved-run API replay against the live database. On this machine, a 4-connection pool measured 0.49 s p50 / 0.71 s p95 for the live API replay; this is local engineering evidence, not an official score.
 
-Known limits: the user-approved working R5 order and first-hop Schema-incompatible-to-Data mapping still need organizer confirmation. The public preview records an uncertain alternative witness separately from its displayed consequence. A separate illustrative endpoint now reports possible and known consequence; provenance/freshness confidence derivation remains pending. Both policies remain unverified; no held-out answer file was used. The current UI/API are local-demo scope; hosted authentication, benchmark export, and full browser acceptance are pending.
+Known limits: the user-approved working R5 order and first-hop Schema-incompatible-to-Data mapping still need organizer confirmation. The public preview records an uncertain alternative witness separately from its displayed consequence. The separate illustrative endpoint reports possible and known consequence plus ordinal source evidence; freshness remains unknown because the workbook has no authoritative as-of date. Both policies remain unverified and no held-out answer file was used. Official benchmark export and hosted authentication are intentionally unavailable.
+
+## Team and disclosure
+
+The 22-hour plan assigns Member A to data/API, Member B to graph/rules/evidence and Member C to frontend/integration, with final verification shared. Replace these labels with actual names in `docs/submission.md` before submission. The solution uses the organizer workbook, the libraries listed in the lock files, Supabase Postgres, and AI-assisted development/review. The deterministic engine, mappings, tests and documentation are stored in this repository and remain inspectable; no AI model decides impact labels at runtime.

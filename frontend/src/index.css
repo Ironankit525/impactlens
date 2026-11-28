@@ -6,5 +6,6 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
 button { font: inherit; cursor: pointer; border: 1px solid #c6d7d3; padding: 10px 15px; color: #28534a; border-radius: 7px; background: white; }
 button:hover { background: #edf4f1; }
 button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #138d7b; outline-offset: 5px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 a { color: inherit; }
 code { font-family: ui-monospace, SFMono-Regular, monospace; }

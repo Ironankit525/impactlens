@@ -27,6 +27,8 @@ Database snapshots are keyed by source SHA-256 and mapping version. The publishe
 
 FastAPI serves `/api/v1` and, when `frontend/dist` exists, the built UI on the same loopback origin. For local development, Vite proxies `/api` to FastAPI. The deployed access model is not yet implemented; do not expose the current loopback app publicly. Local commands and exact routes are in `README.md`.
 
+Both analysis routes enforce the configured 5,000-node/20,000-edge ceiling before traversal. Typed intake caps the optional description at 2,000 characters. These are local demo guardrails, not production capacity claims.
+
 ## Build and reuse disclosure
 
 This project uses Supabase Postgres, FastAPI/Pydantic/psycopg, NetworkX, openpyxl, React/Vite/TypeScript and Cytoscape.js. Codex assisted with review, implementation, tests and documentation under the participant's direction. The public synthetic PS-04 workbook is the only benchmark dataset used; no held-out answer workbook or organizer score was available. The reference guide and illustrative fixtures are included in the repository and kept separate from official result claims. Confirm final event disclosure and licensing requirements with the organizers before submission.
@@ -36,4 +38,4 @@ This project uses Supabase Postgres, FastAPI/Pydantic/psycopg, NetworkX, openpyx
 - Public benchmark answers and held-out changes are unavailable. A1/A2 rule interpretation remains unverified.
 - The current simulation intake is component/change/contract plus optional description. It does not execute pasted code or predict real outages.
 - Telemetry has no contract type and no declared as-of date; no freshness percentage or inferred hard coupling is claimed.
-- The current UI is a single dataset workspace. Controlled two-snapshot isolation passed; hosted authentication, comprehensive accessibility and failure rehearsal remain tracked in `PROJECT.md`.
+- The current UI is a single dataset workspace. Controlled two-snapshot isolation, keyboard result selection, retryable saved-run errors and a credential-free startup fallback passed. Hosted authentication is not implemented, so the release stays loopback-only.

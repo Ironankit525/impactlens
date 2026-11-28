@@ -2,6 +2,16 @@
 
 This file records reproducible technical evidence. Current task status and next actions live only in [PROJECT.md](../PROJECT.md).
 
+## Final local-release acceptance — 28 November 2026
+
+An isolated copy under `/private/tmp` excluded `.env`, Git metadata, virtualenv, node modules, build output and work artifacts. With project-local package caches, Python 3.12.12 and npm installed the locked dependencies; 63 application tests, Ruff, the Vite production build and `scripts/check_project.py` passed. The one-process build served the UI and liveness on loopback. Because no credentials were copied, readiness correctly failed closed with `database=not_configured`. The temporary process was stopped. A direct script invocation failure was traced to Python module search paths; the verified command is `python -m scripts.validate_workbook` and is now used in the runbook.
+
+The configured checkout then passed the live Supabase smoke: readiness, 60/107/36 data counts, evidence gaps, idempotent saved/retrieved run, exploratory CSV and benchmark 409. The source audit and 18 reference checks passed. No credential was printed.
+
+In an isolated Chrome Guest window, saved CH003 restored the Incompatible/Event form and its two-row result. The accessibility tree exposed the result caption and component toggle buttons. Starting on identity-api, Tab followed by Return selected identity-worker and updated the live explanation. Reloading an unknown run UUID displayed the retryable “requested snapshot or saved run was not found” error state. The Guest window and temporary server were closed. This completes TEST-03 for the supported local demo; Safari's system preference-dependent Tab behavior remains an environment note rather than an application blocker.
+
+API analysis now rejects graphs over the configured 5,000-node or 20,000-edge limits before traversal. Description length remains capped at 2,000 characters by the typed input model. The release is intentionally loopback-only: there is no hosted authentication layer, so external deployment is not accepted or authorized.
+
 ## Engine edge-case acceptance — 28 November 2026, 16:30 IST
 
 TEST-01 combines the public-rule preview checks in `backend/tests/test_graph_policy.py` with the separate illustrative engine checks in `backend/tests/test_exploratory_analysis.py`. Directed provider-to-consumer traversal, parallel edge preservation, incompatible first-hop contract filtering, cycles and self-loops, excluded structural shortcuts, longer stronger paths, unknown coupling, deterministic shuffled input and all 36 public practice changes were checked. Two added illustrative cases verify that an API-incompatible change excludes a parallel Data edge and never propagates in reverse, and that a diamond preserves HIGH possible versus MEDIUM known consequence with its distinct witnesses. Focused engine suite: 35 passed. Full application suite: 62 passed; Ruff clean. These tests establish implementation invariants, not official benchmark accuracy.
@@ -42,6 +52,8 @@ The final local API also returns 201 on first save, 200 on replay, 409 for a reu
 The built frontend assets were scanned for the previously pasted admin password, pooler username and host; none appeared. This is a targeted secret scan, not a general security audit.
 
 Latency, 10 saved-run API replays after warm-up on Darwin arm64 / Python 3.12.14, measured by `scripts/benchmark.py` with in-process TestClient and live remote Supabase: before connection pooling p50 **2034.77 ms**, p95 **3322.33 ms**; after a 4-connection backend pool p50 **485.56 ms**, p95 **710.29 ms**. Pure engine traversal across 100 runs after pooling: p50 **0.04 ms**, p95 **0.04 ms**. JSON reports are in ignored `work/validation/latency.json` and `latency_pooled.json`. These are local engineering timings and exclude browser network and official scoring.
+
+Final five-run replay check at 16:40 IST on the same machine: engine p50/p95 **0.04/0.04 ms**; live API replay p50/p95 **467.51/686.66 ms**, maximum **731.30 ms**. The report is in ignored `work/validation/final_latency.json`. Five samples are a release smoke, not a statistical performance claim.
 
 ## Source audit — 28 November 2026
 
@@ -93,7 +105,7 @@ These traces are independently written fixtures in `fixtures/public_rule_cases.j
 
 ## Verification performed
 
-- `python -m pytest -q --junitxml=work/validation/pytest.xml`: **48 passed**, 0 failures, 0.92 s. One upstream Starlette TestClient/HTTPX deprecation warning; locked dependencies remain functional.
+- Final `python -m pytest -q --junitxml=work/validation/final_pytest.xml`: **63 passed**, 0 failures, 1.05 s. One upstream Starlette TestClient/HTTPX deprecation warning; locked dependencies remain functional.
 - `npm --prefix frontend run build`: TypeScript and Vite production build passed.
 - `python work/blueprint/design_check.py`: **18 passed** for the separate illustrative reference.
 - Safari desktop: actual 60/107/600/36 source counts, pending Supabase status and rules visible; Refresh status reloads data successfully.
@@ -103,6 +115,6 @@ These traces are independently written fixtures in `fixtures/public_rule_cases.j
 
 Recorded environment: Python 3.12.14, Node 26.12.0, npm 11.20.0, FastAPI 0.165.0, NetworkX 3.7, openpyxl 3.1.5, React 19.3.1, TypeScript 7.0.2, Vite 8.4.0. Follow existing locks rather than upgrading during the build.
 
-Still not verified: official benchmark export, full keyboard/error-state workflow, official benchmark accuracy or hosted access controls. The ordinal evidence field is implemented for selected witnesses; a broader confidence/freshness policy remains open.
+Still not verified: official benchmark export or accuracy, organizer confirmation of R2/R5, hosted access controls, and the three humans' final timed rehearsal. Ordinal evidence is implemented; freshness remains explicitly unknown because the source has no authoritative as-of date.
 
 Implementation references checked: [NetworkX MultiDiGraph](https://networkx.org/documentation/stable/reference/classes/multidigraph.html), [Pydantic models](https://docs.pydantic.dev/latest/concepts/models/), [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/).

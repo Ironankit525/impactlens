@@ -24,6 +24,18 @@ from scripts.validate_workbook import inspect
 logger = logging.getLogger(__name__)
 
 
+def enforce_graph_limits(graph, config: Settings) -> None:
+    """Reject unexpectedly large snapshots before policy traversal."""
+    nodes = graph.number_of_nodes()
+    edges = graph.number_of_edges()
+    if nodes > config.max_graph_nodes or edges > config.max_graph_edges:
+        raise HTTPException(
+            413,
+            (f"Dataset exceeds analysis limits: {nodes}/{config.max_graph_nodes} nodes, "
+             f"{edges}/{config.max_graph_edges} edges"),
+        )
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     config = settings or Settings()
     database_url = config.database_url.get_secret_value()
@@ -135,6 +147,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             graph = require_repo().graph(request.dataset_id)
             if request.component_id not in graph:
                 raise HTTPException(404, "Component not found in dataset")
+            enforce_graph_limits(graph, config)
             result = analyse(graph, request.component_id, request.change)
             return ExploratoryPreview(dataset_id=request.dataset_id, analysis=result)
         except LookupError as exc:
@@ -153,6 +166,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             graph = repository.graph(request.dataset_id)
             if request.component_id not in graph:
                 raise HTTPException(404, "Component not found in dataset")
+            enforce_graph_limits(graph, config)
             result = preview(graph, request.component_id, request.change)
             saved, created = repository.save_run(request, result, idempotency_key)
             response.status_code = 201 if created else 200

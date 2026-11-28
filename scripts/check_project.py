@@ -39,7 +39,8 @@ def main():
         assert f"| {count}/{len(ids)} | {count / len(ids):.1%} |" in line, phase
     for path in ("AGENTS.md", "README.md", "config/workbook_mapping.json", "backend/main.py",
                  "backend/engine/graph.py", "frontend/package-lock.json", "requirements.lock",
-                 "docs/evaluation.md", "fixtures/public_rule_cases.json"):
+                 "docs/evaluation.md", "docs/demo.md", "docs/submission.md",
+                 "fixtures/public_rule_cases.json"):
         assert (ROOT / path).is_file(), path
     assert not (ROOT / "PROJECT_STATE.md").exists()
     result = {"status": "passed", "tasks": len(tasks), "counts": dict(states),

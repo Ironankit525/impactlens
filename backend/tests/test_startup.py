@@ -1,9 +1,12 @@
 from pathlib import Path
 
+import networkx as nx
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
-from backend.main import create_app
+from backend.main import create_app, enforce_graph_limits
 from backend.settings import Settings
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -65,3 +68,19 @@ def test_local_cors_allowlist():
         assert allowed.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
         denied = client.get("/api/v1/setup", headers={"Origin": "https://unrelated.invalid"})
         assert "access-control-allow-origin" not in denied.headers
+
+
+def test_graph_limits_fail_before_analysis():
+    graph = nx.MultiDiGraph()
+    graph.add_nodes_from(("A", "B"))
+    graph.add_edge("A", "B", key="L1")
+    enforce_graph_limits(graph, settings(max_graph_nodes=2, max_graph_edges=1))
+    with pytest.raises(HTTPException) as error:
+        enforce_graph_limits(graph, settings(max_graph_nodes=1, max_graph_edges=1))
+    assert error.value.status_code == 413 and "2/1 nodes" in error.value.detail
+    graph.add_edge("B", "A", key="L2")
+    with pytest.raises(HTTPException) as error:
+        enforce_graph_limits(graph, settings(max_graph_nodes=2, max_graph_edges=1))
+    assert error.value.status_code == 413 and "2/1 edges" in error.value.detail
+    with pytest.raises(ValidationError):
+        settings(max_graph_nodes=0)
