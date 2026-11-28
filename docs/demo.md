@@ -5,7 +5,7 @@
 1. Confirm ignored `.env` has valid `DATABASE_URL`, `DEFAULT_DATASET_ID` and `DEFAULT_RULE_SET_ID`. Do not display credentials in the demo.
 2. Run `npm --prefix frontend run build`.
 3. Run `.venv/bin/python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000`.
-4. Open http://127.0.0.1:8000/ and confirm “Supabase snapshot ready,” 60 components, 107 dependencies and 36 practice changes. Keep a saved run URL ready in case the live network stalls.
+4. Open http://127.0.0.1:8000/ for the landing page and choose **Open workspace** (or open `/workspace.html`). Confirm “Dataset ready · Simulation mode,” 60 components, 107 dependencies and 36 practice changes. The verified local session is on port 8014. Its saved CH001 link is [billing-queue demo](http://127.0.0.1:8014/workspace.html#run=948da892-4029-5343-8202-2b1fdfe52eec). A saved link still requires Supabase connectivity. Older `/#run=...` links redirect automatically.
 
 ## Timed presentation
 

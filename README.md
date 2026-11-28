@@ -5,6 +5,8 @@ ImpactLens is a local-first PS-04 pre-change impact simulator. It imports the pu
 Read [PROJECT.md](PROJECT.md) for the current task register and handover. The team plan is three members and 22 build hours.
 Current architecture, timed walkthrough and release checklist are in [docs/architecture.md](docs/architecture.md), [docs/demo.md](docs/demo.md) and [docs/submission.md](docs/submission.md).
 
+For a screen-by-screen walkthrough, annotated cases and an eight-minute presenter script, open the [illustrated project guide](guide.md).
+
 ## Start the project
 
 Verified with Python 3.12.12/3.12.14 and Node 26. Dependencies are locked in `requirements.lock` and `frontend/package-lock.json`.
@@ -22,7 +24,9 @@ In a second terminal:
 npm --prefix frontend run dev
 ```
 
-Open http://127.0.0.1:5173/. The UI loads the published dataset, offers manual or workbook practice changes, runs a saved exploratory simulation, and highlights witness paths. Open a saved run using `#run=<run UUID>`; it loads that run's pinned snapshot and rule set, including historical component names.
+Open http://127.0.0.1:5173/ for the landing page, then choose **Open workspace** or go to `/workspace.html`. The workspace loads the published dataset, offers manual or workbook practice changes, runs a saved exploratory simulation, and highlights witness paths. Saved links use `/workspace.html#run=<run UUID>`; older root `/#run=...` links redirect with their run ID preserved. Each run loads its pinned snapshot and rule set, including historical component names.
+
+`landing_page.html` at project root is the landing source. Vite reads it through its HTML transform and builds both `dist/index.html` and `dist/workspace.html`; update that source and rebuild rather than editing generated output. The workspace styles live in frontend/src/App.css and frontend/src/index.css. Both pages use the orange and charcoal theme with local font fallbacks.
 
 For a one-process local demo, run `npm --prefix frontend run build`, start only the backend, then open http://127.0.0.1:8000/. FastAPI serves the built UI and API on the same loopback origin.
 
@@ -46,7 +50,7 @@ This repository is packaged and accepted as a **local hackathon demo**. It has n
 - `GET /api/v1/simulations/{id}`: retrieve an immutable saved result.
 - `GET /api/v1/simulations/{id}/export.csv`: export pinned exploratory pairs with `rule_status=unverified` in every row; this is not an official benchmark submission.
 
-Use the interactive FastAPI docs at http://127.0.0.1:8000/docs for exact field schemas. Repeated identical requests under the same engine version return the same run. Benchmark mode responds 409 while public rule interpretations remain unverified.
+Use the interactive FastAPI docs at http://127.0.0.1:8000/docs for exact field schemas. Repeated identical requests under the same engine version return the same run. Benchmark mode responds 409 until official expected outputs are available for validation. Exploratory simulations already use the final project decisions for R2 and R5.
 
 ## Verify
 

@@ -2,7 +2,49 @@
 
 > **Canonical project record. Read before changing files.** This document owns current context, decisions, progress and handover. Source code, migrations and test evidence establish implementation truth; investigate discrepancies and update this record. The revised PDF is a design baseline, not a live progress tracker.
 
-Last updated: **2026-11-28 17:15 IST (Asia/Kolkata)**. Root: `/Users/ankit/Desktop/24`.
+Last updated: **29 November 2026, local technical release accepted**. Project root is `/Users/ankit/Desktop/24`.
+
+### PS-04 organizer criteria audit — Completed
+
+Audited FINAL-01 against the two supplied organizer PDFs. All five page-14 functional minimums have demo evidence. All 300 public root/change configurations agreed with a separate workbook-row calculation. A manual S004/Auth proposal outside the practice list exported 25 matching pairs through the live API. Regression, build, workbook, live Supabase smoke and snapshot isolation passed. See docs/evaluation.md for rubric coverage and evidence. The local demo is ready; the current demonstrated revision includes uncommitted and untracked files. Before submitting, verify event-window history, capture the release in Git, verify a clean checkout, record named contributors and conduct the rehearsal. Benchmark scoring remains with the jury. Counts remain 34/36 accepted, with FINAL-02 and FINAL-03 open.
+
+### Presenter guide — Completed
+
+The guide.md follow-up under REL-03 is accepted. README links to the illustrated operator and presenter guide. Seven figures in docs/guide-images cover the architecture, workspace counters, billing path, results, evidence, telemetry gaps and the competing CH009 paths. The guide includes the full control reference, one manual comparison, live example links, an eight-minute script, a 90-second alternative and recovery steps.
+
+Confirmed the counts of CH001, CH003, CH007 and CH009 with their saved v2 API results, the CH009 witnesses for S011, and the manual S002 Unavailable comparison with the workbook engine. Reviewed all seven figures and checked local Markdown links, anchors, assets and project consistency. The release register still has 34 of 36 tasks complete. The team can now rehearse FINAL-02 using guide.md.
+
+### Current release
+
+UI-01 is Completed. Chrome passed visible graph and lower-results checks at 1200, 400 and 320 CSS pixels with live CH001. Both focused and full views painted at every width. Filtering to Degraded kept billing-worker and its Dependencies!61 evidence. The page fit every viewport. Safari reported a hidden document during intermittent blank captures. Foreground Safari rendering remains unverified.
+
+The compact workspace status now says **Dataset ready · Simulation mode**. Open **About these results** for R2/R5, official scoring status and snapshot IDs. Mapping version `ps04-public-v2` publishes the project-final assumptions without altering earlier snapshots. The release uses dataset `faab3600-cb57-5158-b248-61cffd51f133` and rule set `1148c6b7-d304-553a-8808-83ecb3afb49b`. Repeat publication and the snapshot-isolation check passed. The smoke test scopes its idempotency key to the saved run so it also works after a default-snapshot change.
+
+The live API matched workbook-engine impact rows and counts on all 36 practice changes. Historic saved runs still load. Local checks passed for 63 application tests, 18 reference checks, workbook validation, Ruff, frontend lint/build, Supabase simulation/replay/export and the benchmark guard. The current loopback demo uses port 8014. Port 8000 was already occupied by an older process.
+
+The register has 34 accepted tasks. The remaining two cover the three-person rehearsal and event submission. No organizer clarification about R2/R5 is required for the project simulation.
+
+### Earlier UI history
+
+### Dependency graph refresh — Completed
+
+UI-02 Completed, Codex single-agent owner. Extracted ImpactGraph.tsx with readable component/ID/risk cards, focused directional layout, 100% cap on automatic fit, explicit zoom/Fit, larger/compact and full/focused controls, responsive legend and ResizeObserver refit/cleanup. Stable callback ref prevents unrelated form renders resetting viewport. Removed leftover App.css conflict markers while retaining the pre-redesign CSS side. No landing/backend/policy changes. Build/lint/diff checks pass. Chrome Guest saved CH001, zoom 100→125→Fit 100, full 60/107 overview, return to focused 2/1, larger/compact and 400px/320px device screenshots passed. Full-site mobile acceptance is outside this graph check. Owned Guest window closed (native tool then reported noWindowsAvailable); existing backend server reused. Totals restored to 34/36 (94.4%), application 30/32 (93.8%), 1 In Progress, 1 Pending. See docs/evaluation.md. Older checkpoints below are historical.
+
+Graph implementation checkpoint: extracted frontend/src/ImpactGraph.tsx, added bounded fit (100% automatic zoom cap), stable callback ref, ResizeObserver/refit/cleanup, focus layout, readable component/risk labels, zoom/Fit/large/full controls and responsive legend. Removed leftover stylesheet conflict markers while retaining the pre-redesign CSS side; no landing change. Initial build failed because Cytoscape breadthfirst roots requires an ID array; corrected it and build/lint passed. Browser verification next.
+
+### Previous revert checkpoint
+
+User requested reverting the latest Swiss/technical visual changes. Codex owns restoring the immediately preceding orange/charcoal/pale-blue landing/workspace; earlier uncommitted landing integration, R2/R5 policy and backend work must remain. UI-01 restoration In Progress until production build/lint pass. Do not reset the entire worktree to HEAD: HEAD predates the first landing/workspace integration.
+
+### Superseded technical design revision
+
+UI-01 **Completed**, Codex single-agent owner. User's site-wide Swiss/technical revision is implemented: one integrated 01–04 workflow with request/rule/test snippets and a structural diagram; Inter sentence-case headings; JetBrains Mono metadata; white/#FAFAFA surfaces, #E4E4E7 borders, #09090B ink and #FF5500 restricted to primary CTAs/tiny active dots. Generic icon cards, duplicated workflow, pastel panels, rainbow diagrams, display font, decorative artwork/animation scripts and generic SaaS copy removed. Shared tokens live in frontend/public/design-system.css; workspace layout remains frontend/src/App.css. Build/lint, exact-palette/single-workflow checks and desktop browser workflow/saved-result selection passed. Landing mobile rendering checked. Workspace mobile verification remains limited: Safari phone preview reports a wider effective layout despite the selected 390–393px preset. No complete mobile-workspace pass is claimed; inspect on a real phone or reliable emulator before presenting on mobile. Current totals restored to 34/36 (94.4%), application 30/32 (93.8%), 1 In Progress, 1 Pending. Existing port-8000 server retained; Web Inspector and responsive mode closed; desktop landing preview open. No engine/database changes.
+
+Verification/debt: production landing HTML ~20 KB (previous ~394 KB), workspace CSS ~9 KB. Conventional max-width breakpoints are emitted using cssTarget safari15. Directly serving unminified workspace CSS did not resolve the Safari preview anomaly, so that experiment was reverted; canonical App.css bundling is preserved. Native scrolling/capture errors and active-window changes interrupted some mobile checks. Existing server already occupied port 8000; reused it after the attempted second server exited without changes. Desktop saved CH001 still shows S036 High, S033 Degraded, L060/Dependencies!61/Strong evidence and updates the Why panel on row selection. Build/lint/diff and project consistency pass; previous backend test evidence remains unchanged.
+
+### Previous accepted UI refresh
+
+User authorized a visual update after the release freeze. UI-01 is **Completed**, owned by Codex (single agent): supplied `landing_page.html` is the home page and the live React workspace is `/workspace.html`, sharing charcoal/orange/pale-blue styling, condensed headings, logo and graph colors. Vite builds both HTML entries; a pre-transform reads the root landing source without duplicating it. Existing `/#run=...` links redirect to the workspace, including same-document hash changes. Fixed forced zoom and invisible hero/navigation animation, clarified illustrative content and removed unsupported feature claims. TypeScript/Vite build, lint, 63 tests, HTTP readiness, desktop landing/workspace, live CH001, saved reload, legacy redirect and 390×844 header/hero/metrics inspection passed. Lower mobile sections were accessible in the AX tree but scrolling screenshots could not be fully verified. Google Fonts have local fallbacks. No backend policy/schema/database import changes. Current totals restored to 34/36 (94.4%), application 30/32 (93.8%), 1 In Progress and 1 Pending. Loopback preview is running on port 8000 for user review (owned exec session 50605); Safari is back in desktop mode on the landing page. See docs/evaluation.md for verification limits.
 
 ### Final local-release checkpoint - 2026-11-28 17:15 IST
 
@@ -28,23 +70,23 @@ The clean retry used available CPython 3.12.12 because the machine's uv installa
 
 - **Last accepted work:** POL-01 and FINAL-01 for the local release, including the user-final ideal R2/R5 decision, API limits, browser accessibility/errors, clean install/fallback, documentation and full regression. Owner: Codex (single agent); no background worker runs.
 - **Actual state:** private Supabase snapshot and restricted runtime role; FastAPI read/simulate/save/retrieve/export routes; deterministic MultiDiGraph, public-rule preview and separate unsaved illustrative state engine; React change form, Cytoscape graph, accessible results and evidence views. Historical replay is pinned. The accepted package is a one-process loopback demo; hosted authentication and official benchmark mode are absent by design.
-- **Verification:** 63 application tests and 18 illustrative reference tests passed; TypeScript/Vite production build, Ruff, workbook audit, live Supabase smoke, clean credential-free install/startup, browser keyboard/error acceptance, CH001/CH003/CH009 flows and second-snapshot isolation passed. Final live replay measured 467.51 ms p50 / 686.66 ms p95 over five samples; pure engine p50/p95 was 0.04/0.04 ms. Details and scope limits are in `docs/evaluation.md`.
+- **Verification:** 63 application tests, 18 reference checks, 36 live workbook case comparisons, version isolation, smoke and browser checks passed. Ten v2 saved replays measured 420.31 ms p50 and 603.90 ms p95. Full scope in docs/evaluation.md.
 - **User constraints:** three team members, 22 build hours, Supabase persistence, deterministic graph, no automatic delegation or external deployment. Supabase configuration was subsequently supplied and connectivity verified.
 - **Public workbook:** present and unchanged. Measured 60 components, 107 dependencies, 600 telemetry rows, 36 practice changes, 6 rules, 819 source records. Exact mapping in `config/workbook_mapping.json` supersedes PDF assumptions.
 - **Final project interpretations:** R5 uses `High > Degraded > Uncertain` for the displayed supported consequence while retaining uncertainty separately; R2 maps `Schema incompatible` to `Data` on the first hop. The user directed the project to use these ideal interpretations. Benchmark remains disabled only because no official answer-key/expected-output validation is available.
-- **In Progress:** FINAL-02 awaits the three humans' timed rehearsal. FINAL-03 is Pending until that rehearsal and the organizer's submission destination are available. All locally executable implementation/release tasks, including POL-01, are accepted. No background agent is running.
-- **Git:** the frozen release checkpoint is committed locally on `master`; use `git log -1` for its hash. Ignored `.env`, virtualenv, node_modules, dist and work scratch are excluded. Source workbook/PDF/ZIP/reference files are preserved. No remote push, external deployment or submission was authorized.
+- **In Progress:** FINAL-02 awaits the three-person rehearsal. FINAL-03 awaits the rehearsal and event submission details.
+- **Git:** current checkout is on main and contains local release changes. No remote push or external submission was performed.
 - **Current task owner:** team members own the final timed rehearsal and credential rotation; the organizers own only the submission destination and any official scoring/expected-output release.
-- **Exact next action:** replace Member A/B/C with actual names in `docs/submission.md`, rotate the exposed Supabase admin password, and rehearse `docs/demo.md` with all three members. Enable benchmark mode only after official expected-output validation; do not reopen R2/R5 unless an organizer later publishes contradictory rules.
+- **Exact next action:** the team adds its names to docs/submission.md, rotates the exposed admin password, rehearses docs/demo.md and completes the event submission.
 - **Startup/recovery:** follow `README.md` and `docs/demo.md`. Use the ignored `.env` already present; never print or commit it. Readiness queries the live database and selected snapshot. The prior local server may need restarting. Keep both processes loopback-only until hosted access controls are added. The Supabase admin password was exposed in chat: user must rotate it and update `IMPORT_DATABASE_URL` directly in `.env` before sharing/deploying.
 
 ### Progress calculation
 
 Completion is **unweighted accepted task count**, not elapsed time, effort, code coverage or production readiness. Only Completed tasks count; Pending, In Progress and Blocked count as zero. Recompute whenever task scope or status changes.
 
-- **Overall registered work:** **34/36 Completed = 94.4%**; 1 In Progress, 1 Pending, 0 Blocked.
+- **Overall registered work:** **34/36 Completed = 94.4%**. 1 In Progress, 1 Pending, 0 Blocked.
 - **Planning/reference/context baseline:** **4/4 Completed = 100.0%**.
-- **Application MVP:** **30/32 Completed = 93.8%**. Existing reference code is not counted as an implemented application feature.
+- **Application MVP:** **30/32 Completed = 93.8%**. This denominator includes rehearsal and event submission.
 - Optional stretch ideas are excluded from this denominator until explicitly added as tasks. The 22-hour schedule is a planning budget; elapsed team build time is not tracked by these task percentages.
 
 | Phase | Window / owner | Completed / tasks | Progress |
@@ -305,8 +347,8 @@ Allowed statuses: **Pending, In Progress, Completed, Blocked**. Each row specifi
 
 | ID | Task | Status | Dependencies | Acceptance criteria | Relevant files (planned) | Implementation / testing |
 |---|---|---|---|---|---|---|
-| UI-01 | Build change form and result table on fixtures | Completed | SET-01, SPEC-01 | Snapshot/rule mode visible; typed form; counts/table agree; no frontend scoring | frontend/src/App.tsx; frontend/src/components/ | Dataset/rule IDs and exploratory mode visible; manual/practice change form and result table built with no frontend scoring. CH001 browser submit and count/table agreement verified. |
-| UI-02 | Add graph interaction and evidence drawer | Completed | UI-01 | Direction legend, separate kind/origin encodings, path selection and table/keyboard alternative; graph cleanup on unmount | frontend/src/graph/ImpactGraph.tsx; frontend/src/components/ | Cytoscape provider-to-consumer graph, focused/full toggle, kind/origin legend, witness highlighting, evidence/relationship drawer and keyboard-usable table tested visually and via AX; useEffect destroys graph on cleanup. |
+| UI-01 | Build change form and result table; align landing/workspace design | Completed | SET-01, SPEC-01 | Snapshot/rule mode visible; typed form; counts/table agree; no frontend scoring; landing/workspace navigation | landing_page.html; frontend/workspace.html; frontend/src/; frontend/vite.config.ts | Chrome passed focused/full graph paint, viewport fit, Degraded filter and source-row evidence at 1200/400/320px. See docs/evaluation.md for Safari scope. |
+| UI-02 | Add responsive graph interaction and evidence drawer | Completed | UI-01 | Readable bounded graph, resize handling, fit/zoom/focus controls, responsive legend and cleanup; preserve evidence/table alternatives | frontend/src/ImpactGraph.tsx; frontend/src/App.tsx; frontend/src/App.css | Build/lint/diff pass. Chrome Guest saved run, bounded fit/zoom, full 60/107 and focused 2/1 views, larger/compact and 400/320px graph screenshots pass. Callback/observer cleanup implemented. No policy changes. |
 | UI-03 | Integrate API and complete error/empty states | Completed | UI-02, API-03 | Actual submit/result/reload works; errors distinct; filters display-only; visible count does not alter analysis | frontend/src/api.ts; frontend/src/App.tsx | One-process browser demo verified submit, saved URL reload, filter 2→1→0→2 without changing totals, explicit empty state and status-specific errors; backend unavailable path is tested in API. Broader accessibility is TEST-03. |
 
 ### P7 - explanations and integration (H8-12, B then all)
@@ -354,7 +396,7 @@ Allowed statuses: **Pending, In Progress, Completed, Blocked**. Each row specifi
 
 ### Completed and partial work
 
-Accepted: source review/reference/context baseline, scaffold/tools, canonical contracts, public workbook mapping/publication and version isolation, keyed graph/reachability, telemetry gap comparison, private Supabase schema/access controls, saved-run API, integrated accessible local UI, separate illustrative state/evidence/action engine, historical flow, clean release packaging, evaluation and final regression. Partial/external: official public rule confirmation and the three humans' rehearsal/submission.
+Accepted: source review/reference/context baseline, scaffold/tools, canonical contracts, public workbook mapping/publication and version isolation, keyed graph/reachability, telemetry gap comparison, private Supabase schema/access controls, saved-run API, integrated accessible local UI, separate illustrative state/evidence/action engine, historical flow, clean release packaging, evaluation and final regression. External work includes the three-person rehearsal, event submission and any future official scoring.
 
 ### Verification evidence
 
@@ -436,14 +478,14 @@ Ask the user before a **major unapproved architecture/scope change** (e.g. datab
 
 ## 9. Agent handover and recovery
 
-- **Accepted checkpoint:** 34/36 total tasks and 30/32 application tasks Completed. Implementation, local packaging, evaluation, the user-final R2/R5 policy decision and final regression are accepted. Do not re-scaffold, publish duplicate snapshots, regenerate the PDF or add features after freeze.
-- **Owner/state:** no background worker runs. FINAL-02 is In Progress for human rehearsal; FINAL-03 is Pending. These are the only remaining registered tasks.
-- **Immediate work:** rotate the exposed admin password, replace Member A/B/C with real names, conduct the three-person eight-minute rehearsal and fill organizer submission links. No R2/R5 clarification request or code change is required unless an organizer publishes contradictory rules or rehearsal finds a blocker.
+- **Accepted checkpoint:** 34/36 total and 30/32 application tasks Completed. UI-01 passed production browser checks. R2/R5 are final project policy.
+- **Owner/state:** team owns FINAL-02 rehearsal (In Progress) and FINAL-03 event submission (Pending).
+- **Immediate work:** use the current demo and submission checklist. Add team names, rotate the exposed admin password, conduct the eight-minute rehearsal and fill in the event links.
 - **Rule boundary:** user-final ideal R5 gives Degraded over an Uncertain alternative while keeping `uncertainty_any=true`; R2 maps Schema incompatible to Data only at the first hop. Preview 0.6 includes a separate uncertain edge/source witness. Illustrative `possible_risk` is available only through the unsaved `illustrative-v1` endpoint. The choice is project-final but not organizer-validated, so benchmark stays 409 until official expected-output validation. Exact source mapping is `config/workbook_mapping.json`.
-- **Useful code:** `backend/ingest.py` parser, `backend/publish.py` publisher, `backend/repository.py` gateway, `backend/engine/`, `backend/main.py`, `frontend/src/App.tsx`, `scripts/check_project.py`, and `docs/{evaluation,demo,submission}.md`.
-- **Verification/recovery:** final suite: 63 app tests, 18 reference tests, Vite build, Ruff, workbook audit, live Supabase smoke, clean credential-free install/startup, Chrome keyboard/error acceptance and targeted secret scans. `scripts/check_snapshot_isolation.py` passed twice earlier. Follow `README.md`; one-process local demo is `http://127.0.0.1:8000/`. All task-created servers and the isolated Guest window were stopped. `scripts/check_project.py` validates the record.
+- **Useful code:** `backend/ingest.py` parser, `backend/publish.py` publisher, `backend/repository.py` gateway, `backend/engine/`, `backend/main.py`, `frontend/src/App.tsx`, `frontend/src/ImpactGraph.tsx`, `scripts/check_project.py`, and `docs/{evaluation,demo,submission}.md`.
+- **Verification/recovery:** see docs/evaluation.md for the latest v2 checks. The running release is http://127.0.0.1:8014/. README.md documents a fresh startup on port 8000. Use scripts/check_project.py to validate the register.
 - **Secrets/security:** ignored `.env` contains URLs and selected IDs. Never print or commit credentials. The user must rotate the pasted Supabase admin password and replace `IMPORT_DATABASE_URL` in `.env` before sharing/deployment. Keep loopback binding until hosted authentication/access controls are built.
-- **Git:** the final release checkpoint is committed locally on `master`; no remote push or submission was performed. Preserve source workbook, PDFs, ZIP and references. Avoid reset/clean.
+- **Git:** current checkout is on main and contains local release changes. No remote push or external submission was performed.
 
 ## 10. Development history
 
@@ -451,6 +493,8 @@ Times are IST. Entries below are historical checkpoints; Section 1 and Section 9
 
 | Date/time | Task | Changes / affected files | Verification | Remaining issue / next action |
 |---|---|---|---|---|
+| 2026-11-28 19:33 | UI-02 | Added responsive graph cards/layout/controls/legend, bounded fit and ResizeObserver cleanup. Removed leftover CSS conflict markers, preserving pre-redesign side. | Build/lint/diff pass; Chrome Guest saved CH001, zoom/Fit, full/focused, larger/compact and 400/320px graph checks passed. | Human rehearsal/names/password rotation/submission links remain; no backend changes. |
+| 2026-11-28 17:58 | UI-01 | Integrated supplied landing as home; matched workspace typography/palette/logo/graph/panels; added workspace entry, CTAs and legacy saved-link redirect. Updated README/demo/evaluation. | Production build/lint/63 tests/project check/diff pass; home/workspace HTTP 200; Vite dev serves both correct titles; Safari desktop live CH001/reload/legacy redirect and 390×844 top-layout screenshots passed. Temporary Vite dev server stopped; port-8000 preview retained. | Lower mobile scrolling screenshots limited by transient native window errors; human rehearsal/names/password rotation/submission links remain. |
 | 2026-11-28 17:15 | POL-01 | User finalized the ideal R2/R5 interpretations; updated canonical mapping language, UI/docs/handover, and removed organizer clarification as a project blocker. | Adapter behavior already matched the decision; 37 focused tests and 63 full tests passed, plus Ruff, frontend lint/build, mapping JSON, project consistency and diff checks. | Benchmark remains disabled without official expected-output validation; human rehearsal, names, password rotation and submission links remain. |
 | 2026-11-28 16:40 | API-02 / TEST-03 / EVAL-01 / REL-01-03 / FINAL-01 | Added graph limits and assistive table semantics; completed clean install/fallback, browser keyboard/error acceptance, final docs/checklist and feature freeze. | 63 tests, Ruff, Vite build, workbook audit, 18 reference checks, live Supabase smoke, current latency replay, isolated Chrome Guest flow, project check and secret scans. | Human rehearsal/names/password rotation/submission links and organizer R2/R5 confirmation remain. |
 | 2026-11-28 16:30 | TEST-01 | Added illustrative parallel-contract/direction and known-versus-uncertain diamond cases; accepted engine edge-case coverage across both policies. | 35 focused tests, 62 full app tests, Ruff and diff check passed; docs/evaluation.md records scope. | TEST-03 keyboard/error acceptance remains; benchmark interpretations unverified. |

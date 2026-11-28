@@ -35,7 +35,7 @@ def main() -> None:
                    for impact in run['result']['impacts'])
         repeated = client.post('/api/v1/simulations', json=request)
         assert repeated.status_code == 200 and repeated.json()['id'] == run['id']
-        key = 'smoke-idempotency-key-' + run['result']['engine_version'].replace('.', '-')
+        key = f"smoke-{run['id']}"
         keyed = client.post('/api/v1/simulations', json=request, headers={'Idempotency-Key': key})
         assert keyed.status_code in (200, 201)
         conflict = client.post('/api/v1/simulations', json={**request, 'change': {**request['change'], 'description': 'different request'}},

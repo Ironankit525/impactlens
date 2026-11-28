@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import cytoscape from 'cytoscape'
+import { useEffect, useState } from 'react'
+import ImpactGraph from './ImpactGraph'
 import './App.css'
 
 type Component = { id: string; name: string }
@@ -35,42 +35,6 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
   return data as T
 }
 
-function GraphView({ graph, run, selected, onSelect }: { graph: Graph; run: Run | null; selected: string; onSelect: (id: string) => void }) {
-  const host = useRef<HTMLDivElement>(null)
-  const [expandedRunId, setExpandedRunId] = useState<string | null>(null)
-  const showAll = Boolean(run && expandedRunId === run.id)
-  useEffect(() => {
-    if (!host.current) return
-    const impacted = new Set(run?.result.impacts.map(i => i.component_id) || [])
-    const witness = new Set(run?.result.impacts.flatMap(i => i.risk_edge_path) || [])
-    const uncertainWitness = new Set(run?.result.impacts.flatMap(i => i.uncertain_edge_path || []) || [])
-    const focus = Boolean(run && !showAll)
-    const cy = cytoscape({
-      container: host.current,
-      elements: [
-        ...graph.components.filter(c => !focus || impacted.has(c.id)).map(c => ({ data: { id: c.id, label: c.name }, classes: c.id === selected ? 'root' : impacted.has(c.id) ? 'affected' : '' })),
-        ...graph.dependencies.filter(e => !focus || witness.has(e.edge_id) || uncertainWitness.has(e.edge_id)).map(e => ({ data: { id: e.edge_id, source: e.provider_id, target: e.consumer_id, label: e.contract_key || '?' }, classes: `${e.dependency_kind} ${e.origin} ${witness.has(e.edge_id) ? 'witness' : ''} ${uncertainWitness.has(e.edge_id) && !witness.has(e.edge_id) ? 'uncertain-witness' : ''}` })),
-      ],
-      style: [
-        { selector: 'node', style: { label: 'data(label)', 'font-size': 8, color: '#24463b', 'text-wrap': 'wrap', 'text-max-width': '75px', 'background-color': '#c8dcd2', width: 20, height: 20, 'text-valign': 'bottom', 'text-margin-y': 4 } },
-        { selector: 'node.root', style: { 'background-color': '#d56f46', width: 31, height: 31, 'font-weight': 'bold' } },
-        { selector: 'node.affected', style: { 'background-color': '#e8b65c', width: 27, height: 27 } },
-        { selector: 'edge', style: { width: 1, 'line-color': '#c0ccc7', 'target-arrow-color': '#c0ccc7', 'target-arrow-shape': 'triangle', 'curve-style': 'bezier', opacity: .65 } },
-        { selector: 'edge.soft', style: { 'line-style': 'dashed' } },
-        { selector: 'edge.unknown', style: { 'line-style': 'dotted' } },
-        { selector: 'edge.telemetry', style: { 'line-color': '#7194b6', 'target-arrow-color': '#7194b6' } },
-        { selector: 'edge.manual', style: { 'line-color': '#9b78a5', 'target-arrow-color': '#9b78a5' } },
-        { selector: 'edge.witness', style: { width: 3, 'line-color': '#d56f46', 'target-arrow-color': '#d56f46', opacity: 1 } },
-        { selector: 'edge.uncertain-witness', style: { width: 3, 'line-color': '#8068a3', 'target-arrow-color': '#8068a3', 'line-style': 'dotted', opacity: 1 } },
-      ],
-      layout: { name: 'cose', animate: false, randomize: false, nodeRepulsion: () => 7000, idealEdgeLength: () => 80 },
-      minZoom: .2, maxZoom: 3,
-    })
-    cy.on('tap', 'node', event => onSelect(event.target.id()))
-    return () => cy.destroy()
-  }, [graph, run, selected, onSelect, showAll])
-  return <><div className="graph-controls"><span><b className="legend-root" /> Changed root <b className="legend-impact" /> Exposed <b className="legend-path" /> Orange strongest path · purple dotted uncertain alternative · solid hard, dashed soft, dotted unknown</span>{run && <button onClick={() => setExpandedRunId(showAll ? null : run.id)}>{showAll ? 'Focus on impact' : 'Show full graph'}</button>}</div><div ref={host} className="graph-canvas" role="img" aria-label="Directed component dependency graph. Select a node or use the component selector." /></>
-}
 
 function App() {
   const [setup, setSetup] = useState<Setup | null>(null)
@@ -147,11 +111,22 @@ function App() {
   const visibleImpacts = run?.result.impacts.filter(i => riskFilter === 'All' || i.risk_label === riskFilter) || []
   const witnessDetails = current?.risk_edge_path.map(id => graph?.dependencies.find(edge => edge.edge_id === id)).filter((edge): edge is Edge => Boolean(edge)) || []
   return <div className="workspace">
-    <header className="topbar"><a className="brand" href="#main"><span className="brand-symbol">◉</span> ImpactLens</a><span className="workspace-label">PS-04 / Before It Breaks</span><span className="local-label">Pre-change simulation</span></header>
+    <a className="skip-link" href="#main">Skip to analysis</a>
+    <header className="topbar"><a className="brand" href="/" aria-label="ImpactLens home"><svg className="brand-symbol" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#ff5a0a"/><path d="M30 30L39 39" stroke="#1f2126" strokeWidth="5.5" strokeLinecap="round"/><circle cx="21" cy="21" r="13.5" fill="#1f2126" stroke="#fff" strokeWidth="2.5"/><path d="M15 22L23 15M15 22L26 26" stroke="#fff" strokeWidth="1.8"/><circle cx="15" cy="22" r="3.4" fill="#ff5a0a"/><circle cx="23" cy="15" r="2.6" fill="#fff"/><circle cx="26" cy="26" r="2.6" fill="#fff"/></svg><span>Impact<em>Lens</em></span></a><nav className="workspace-nav" aria-label="Main navigation"><a href="/">Overview</a><a href="/workspace.html" aria-current="page">Workspace</a></nav><span className="local-label"><span /> Pre-change simulation</span></header>
     <main id="main">
-      <section className="intro"><div><p className="eyebrow">IMPACTLENS / WORKSPACE</p><h1>See the impact before you change a component.</h1><p className="lede">Trace downstream exposure through the public dependency dataset.</p></div><button className="refresh" onClick={reload}>Refresh ↻</button></section>
-      <aside className="notice"><span className="notice-mark">i</span><div><strong>{setup?.persistence_ready ? 'Supabase snapshot ready' : 'Connecting to dataset'}</strong><p>Results use the project-final ideal risk ordering and Schema-to-Data mapping. Official expected-output validation is unavailable; exposure does not guarantee an outage.</p></div><span className="status-badge">Benchmark disabled</span></aside>
-      {setup?.persistence_ready && activeSnapshot && <p className="snapshot-meta">Dataset {activeSnapshot.datasetId} · Rule set {activeSnapshot.ruleSetId} · Exploratory mode{activeSnapshot.datasetId !== setup.default_dataset_id ? ' · Historical snapshot' : ''}</p>}
+      <section className="intro"><div><p className="eyebrow">PS-04 / BEFORE IT BREAKS</p><h1>One change.<br /><span>The whole picture.</span></h1><p className="lede">Trace the dependencies. Understand the exposure. Know what to test next.</p></div><div className="intro-aside"><span className="workspace-kicker">ANALYSIS WORKSPACE / 01</span><p>Every path has a reason.<br />Every result has its evidence.</p><button className="refresh" onClick={reload}>Refresh dataset <span>↻</span></button></div></section>
+      {graph && activeSnapshot && (
+        <aside className="dataset-status">
+          <strong>Dataset ready · Simulation mode</strong>
+          <details>
+            <summary>About these results</summary>
+            <p>R2 treats “Schema incompatible” as a Data contract change on the first hop. Later hops follow every downstream contract type.</p>
+            <p>R5 displays the strongest supported path, ordered High, Degraded, then Uncertain. An uncertain alternative stays visible with its evidence.</p>
+            <p>Exposure identifies components to test before release. Official scoring requires the organizers’ expected results.</p>
+            <p className="snapshot-meta">Dataset {activeSnapshot.datasetId} · Rule set {activeSnapshot.ruleSetId}{activeSnapshot.datasetId !== setup?.default_dataset_id && ' · Historical snapshot'}</p>
+          </details>
+        </aside>
+      )}
       {error && <div className="error" role="alert"><strong>Action needs attention</strong><p>{error}</p><button onClick={reload}>Retry connection</button></div>}
       {!graph && !error && <p className="loading" role="status">Loading components and dependencies…</p>}
       {graph && <>
@@ -165,7 +140,7 @@ function App() {
             <label>Description (optional)<textarea value={description} onChange={e => { setDescription(e.target.value); clearRun() }} maxLength={2000} rows={3} placeholder="What will change?" /></label>
             <button className="primary" disabled={busy || !component}>{busy ? 'Analysing…' : 'Run impact analysis'}</button>
           </form></section>
-          <section className="panel graph-panel"><div className="panel-heading"><div><p className="eyebrow">02 / TOPOLOGY</p><h2>Dependency graph</h2></div><span className="subtle-badge">Provider → consumer</span></div><GraphView graph={graph} run={run} selected={component} onSelect={id => { setComponent(id); clearRun() }} /><p className="muted">Select a node to change the starting component. Orange edges show strongest witnesses; purple dotted edges add uncertain alternatives.</p></section>
+          <section className="panel graph-panel"><div className="panel-heading"><div><p className="eyebrow">02 / TOPOLOGY</p><h2>Dependency graph</h2></div><span className="subtle-badge">Provider → consumer</span></div><ImpactGraph graph={graph} run={run} selected={component} onSelect={id => { setComponent(id); clearRun() }} /></section>
         </div>
         {run && <div className="results-grid"><section className="panel"><div className="panel-heading"><div><p className="eyebrow">03 / RESULTS</p><h2>Potentially affected components</h2></div><a className="export-link" href={`/api/v1/simulations/${run.id}/export.csv`}>Export exploratory CSV</a></div><p className="muted">Saved run · {run.result.counts.direct} direct · {run.result.counts.indirect} indirect · root included in total</p><div className="result-filter"><label>Show risk <select value={riskFilter} onChange={e => setRiskFilter(e.target.value)}>{['All', 'High', 'Degraded', 'Uncertain'].map(label => <option key={label}>{label}</option>)}</select></label><span>Visible {visibleImpacts.length} of {run.result.impacts.length}; analysis totals stay unchanged</span></div><div className="result-table-wrap"><table><caption className="sr-only">Impact results. Activate a component button to inspect its evidence and witness path.</caption><thead><tr><th>Component</th><th>Path</th><th>Risk label</th><th>Evidence gap</th></tr></thead><tbody>{visibleImpacts.map(i => <tr key={i.component_id} className={selectedImpact === i.component_id ? 'selected-row' : ''}><td><button className="row-button" aria-pressed={selectedImpact === i.component_id} aria-controls="impact-explanation" onClick={() => setSelectedImpact(i.component_id)}>{name(i.component_id)}</button></td><td>{i.classification} · {i.minimum_depth} {i.minimum_depth === 1 ? 'hop' : 'hops'}</td><td><span className={`risk risk-${i.risk_label.toLowerCase()}`}>{i.risk_label}</span></td><td>{i.uncertainty_any ? 'Possible' : '—'}</td></tr>)}</tbody></table>{visibleImpacts.length === 0 && <p className="empty-results" role="status">No components match this display filter.</p>}</div></section>
           <aside id="impact-explanation" className="panel explanation" aria-live="polite"><p className="eyebrow">04 / WHY</p><h2>{current ? name(current.component_id) : 'Select a result'}</h2>{current && <><p>{current.reason}</p><dl><dt>Risk witness edge IDs</dt><dd>{current.risk_edge_path.join(' → ') || 'Changed root'}</dd><dt>Relationship details</dt><dd>{witnessDetails.length ? witnessDetails.map(e => <div key={e.edge_id} className="witness-detail">{e.edge_id}: {name(e.provider_id)} → {name(e.consumer_id)} · {e.dependency_kind} · {e.contract_key || 'missing scope'} · {e.evidence} · {e.origin}</div>) : 'Changed root'}</dd><dt>Source rows</dt><dd>{current.source_ids.join(', ') || 'Root change'}</dd><dt>Evidence strength</dt><dd>{current.evidence_strength}</dd><dt>Known-path risk</dt><dd>{current.known_risk || 'None established'}</dd><dt>Uncertainty on any path</dt><dd>{current.uncertainty_any ? 'Yes — inspect missing/inferred relationships' : 'No under mapped rules'}</dd>{current.uncertainty_any && <><dt>Uncertain alternative edge IDs</dt><dd>{current.uncertain_edge_path?.join(' → ') || 'Not captured in this saved run'}</dd><dt>Uncertain path source rows</dt><dd>{current.uncertain_source_ids?.join(', ') || 'Not captured in this saved run'}</dd></>}<dt>Recommended check</dt><dd>{current.recommended_action}</dd></dl></>}{run.result.warnings.map(w => <p className="warning" key={w}>{w}</p>)}<details className="fingerprint"><summary>Run ID</summary><code>{run.id}</code></details></aside></div>}
