@@ -8,6 +8,11 @@ The private Supabase `impactlens` schema and restricted runtime role were verifi
 
 The live smoke passed readiness, graph/practice counts, telemetry evidence gaps (105 observed pairs, zero undeclared pairs, two declared pairs not seen in the sample), saved-run idempotency/retrieval and benchmark-mode rejection. The browser accepted CH001 submit, the focused provider-to-consumer graph, full graph toggle, table/explanation, and saved-run URL reload. The TypeScript/Vite build and 49 Python tests pass; Ruff passes. The source audit and older startup verification below remain historical evidence. The old “not verified” section at the end is superseded for Supabase connectivity, import rollback, saved runs and interactive graph.
 
+The final local API also returns 201 on first save, 200 on replay, 409 for a reused key with different input, and an exploratory CSV with pinned IDs and `rule_status=unverified`. Two concurrent requests with one key produced one insert and one replay. A malformed database URL returns 503 without exposing the secret. The built frontend is served by FastAPI on loopback port 8000; browser reload restored the saved run, and risk filtering changed only the visible table count (2 → 1 → 0 → 2), not analysis totals.
+The built frontend assets were scanned for the previously pasted admin password, pooler username and host; none appeared. This is a targeted secret scan, not a general security audit.
+
+Latency, 10 saved-run API replays after warm-up on Darwin arm64 / Python 3.12.14, measured by `scripts/benchmark.py` with in-process TestClient and live remote Supabase: before connection pooling p50 **2034.77 ms**, p95 **3322.33 ms**; after a 4-connection backend pool p50 **485.56 ms**, p95 **710.29 ms**. Pure engine traversal across 100 runs after pooling: p50 **0.04 ms**, p95 **0.04 ms**. JSON reports are in ignored `work/validation/latency.json` and `latency_pooled.json`. These are local engineering timings and exclude browser network and official scoring.
+
 ## Source audit — 28 November 2026
 
 Source SHA-256: `d1a3f28acefc0f6ed7514d982adc0a7857c43cb5e62e8bbdc9a556a3441bc365`.
@@ -25,6 +30,8 @@ Source SHA-256: `d1a3f28acefc0f6ed7514d982adc0a7857c43cb5e62e8bbdc9a556a3441bc36
 819 non-header source records include the ten Readme rows. Six domains contain ten components each. Dependencies: 67 Hard, 28 Soft, 12 Unknown; evidence: 34 Confirmed, 49 Observed, 24 Inferred. Impact direction is provider to consumer. Parallel edges are preserved by stable edge IDs even though this workbook has one dependency per component pair.
 
 All 600 observations have resolvable component endpoints. They cover 105 distinct pairs, leaving two declared pairs without observations; no observed pair is absent from declared topology. This says nothing about unobserved dependencies being absent. Telemetry has no contract field and neither adds benchmark edges nor upgrades the dependency sheet's evidence. Local IST observation timestamps range from 2026-08-01 12:11 to 2026-10-30 01:57. No dataset as-of or present-day freshness score is invented.
+
+Observation normalization for this workbook uses its explicit `provider_id` and `consumer_id` as canonical IDs, so no caller reversal or alias mapping is needed. The parser rejects duplicate `observation_id` values but retains every unique row. The evidence-gap view groups observations by provider-consumer pair; it does not turn call counts into coupling strength. The comparison uses the entire synthetic sample because no dataset as-of or actionable time window is specified. Unresolved endpoints are retained and counted, not silently discarded.
 
 Strongly connected cycle groups: S032/S037 and S042/S047. The graph uses bounded state traversal rather than enumerating all simple paths.
 
@@ -66,6 +73,6 @@ These traces are independently written fixtures in `fixtures/public_rule_cases.j
 
 Recorded environment: Python 3.12.14, Node 26.12.0, npm 11.20.0, FastAPI 0.165.0, NetworkX 3.7, openpyxl 3.1.5, React 19.3.1, TypeScript 7.0.2, Vite 8.4.0. Follow existing locks rather than upgrading during the build.
 
-Still not verified: concurrent idempotency, old-version isolation, benchmark export, full keyboard/error-state workflow, official benchmark accuracy, hosted access controls or end-to-end latency. The ordinal evidence field is implemented for selected witnesses; a broader confidence/freshness policy remains open.
+Still not verified: old-version isolation, official benchmark export, full keyboard/error-state workflow, official benchmark accuracy or hosted access controls. The ordinal evidence field is implemented for selected witnesses; a broader confidence/freshness policy remains open.
 
 Implementation references checked: [NetworkX MultiDiGraph](https://networkx.org/documentation/stable/reference/classes/multidigraph.html), [Pydantic models](https://docs.pydantic.dev/latest/concepts/models/), [FastAPI lifespan](https://fastapi.tiangolo.com/advanced/events/).

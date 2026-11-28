@@ -3,6 +3,7 @@
 ImpactLens is a local-first PS-04 pre-change impact simulator. It imports the public workbook into a private Supabase Postgres schema, traces provider-to-consumer dependencies, saves deterministic exploratory runs, and shows paths, source evidence, uncertainty, and recommended checks. It also compares declared relationships with sampled telemetry without changing benchmark topology. It does **not** claim official benchmark accuracy or predict production outages.
 
 Read [PROJECT.md](PROJECT.md) for the current task register and handover. The team plan is three members and 22 build hours.
+Current architecture and a timed walkthrough are in [docs/architecture.md](docs/architecture.md) and [docs/demo.md](docs/demo.md).
 
 ## Start the project
 
@@ -23,6 +24,8 @@ npm --prefix frontend run dev
 
 Open http://127.0.0.1:5173/. The UI loads the published dataset, offers manual or workbook practice changes, runs a saved exploratory simulation, and highlights witness paths. Open a saved run using `#run=<run UUID>`.
 
+For a one-process local demo, run `npm --prefix frontend run build`, start only the backend, then open http://127.0.0.1:8000/. FastAPI serves the built UI and API on the same loopback origin.
+
 The ignored `.env` in this checkout contains the admin import URL, a generated restricted runtime URL, and selected dataset/rule-set IDs. **Never commit or expose `.env`.** If setting up a new project, copy `.env.example`, add the Supabase Session pooler admin URI (URL-encode special password characters), then run:
 
 ```sh
@@ -36,8 +39,9 @@ Set `DEFAULT_DATASET_ID` and `DEFAULT_RULE_SET_ID` in `.env` to the IDs printed 
 
 - `GET /api/v1/health/live` and `/health/ready`: process and actual database/dataset readiness.
 - `GET /api/v1/setup`, `/datasets`, `/rulesets?dataset_id=…`, `/graph?dataset_id=…`, `/practice-changes?dataset_id=…`, `/evidence-gaps?dataset_id=…`: input data, source audit, and telemetry review candidates.
-- `POST /api/v1/simulations`: `{dataset_id, rule_set_id, component_id, mode: "exploratory", change: {type, contract_key, description}}`.
+- `POST /api/v1/simulations`: `{dataset_id, rule_set_id, component_id, mode: "exploratory", change: {type, contract_key, description}}`. First save returns 201; replay returns 200. Optional `Idempotency-Key` rejects reuse with different input (409).
 - `GET /api/v1/simulations/{id}`: retrieve an immutable saved result.
+- `GET /api/v1/simulations/{id}/export.csv`: export pinned exploratory pairs with `rule_status=unverified` in every row; this is not an official benchmark submission.
 
 Use the interactive FastAPI docs at http://127.0.0.1:8000/docs for exact field schemas. Repeated identical requests under the same engine version return the same run. Benchmark mode responds 409 while public rule interpretations remain unverified.
 
@@ -51,5 +55,7 @@ npm --prefix frontend run build
 ```
 
 The live smoke checks readiness, counts (60 components, 107 dependencies, 36 practice changes), saved/retrieved idempotent runs, evidence fields, and the benchmark guard. It requires a working `.env` and network. Unit tests run without Supabase. `scripts/validate_workbook.py` audits the untouched workbook and can generate local rule previews.
+
+Use `.venv/bin/python -m scripts.benchmark --runs 10 --output work/validation/latency.json` to measure pure graph computation and saved-run API replay against the live database. On this machine, a 4-connection pool measured 0.49 s p50 / 0.71 s p95 for the live API replay; this is local engineering evidence, not an official score.
 
 Known limits: public R5 does not clearly order Uncertain against Degraded, and Schema-incompatible-to-Data scope remains an explicit mapping assumption. The engine labels its rule set unverified; no held-out answer file was used. The current UI/API are local-demo scope; hosted authentication, benchmark export, and full browser acceptance are pending.

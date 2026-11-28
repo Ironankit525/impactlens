@@ -9,10 +9,18 @@ from uuid import UUID, uuid5
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
+from psycopg_pool import ConnectionPool
 
 from backend.engine.evidence import evidence_gaps
 from backend.engine.graph import build_graph
-from backend.schemas import Component, Dependency, PreviewResult, SimulationRequest
+from backend.schemas import (
+    Component,
+    Dependency,
+    PreviewResult,
+    SavedRun,
+    SimulationRequest,
+    StoredResult,
+)
 
 RUN_NAMESPACE = UUID("4e3519cc-092e-4b6d-99ae-85d7a44bdd41")
 
@@ -21,9 +29,17 @@ class Repository:
     def __init__(self, url: str):
         self.url = url
         self._graph_cache: dict[UUID, tuple[tuple[Component, ...], tuple[Dependency, ...]]] = {}
+        self.pool = (ConnectionPool(conninfo=url, min_size=0, max_size=4, timeout=8,
+                                    kwargs={"connect_timeout": 8, "sslmode": "require", "row_factory": dict_row})
+                     if url.startswith(("postgresql://", "postgres://")) else None)
 
     def connect(self):
-        return psycopg.connect(self.url, connect_timeout=8, sslmode="require", row_factory=dict_row)
+        return (self.pool.connection() if self.pool is not None else
+                psycopg.connect(self.url, connect_timeout=8, sslmode="require", row_factory=dict_row))
+
+    def close(self) -> None:
+        if self.pool is not None:
+            self.pool.close()
 
     def datasets(self) -> list[dict]:
         with self.connect() as conn, conn.cursor() as cur:
@@ -76,36 +92,46 @@ class Repository:
             if request.mode == "benchmark" or row["status"] != "unverified":
                 raise ValueError("Benchmark mode is disabled pending official interpretation")
 
-    def save_run(self, request: SimulationRequest, result: PreviewResult) -> dict:
+    def save_run(self, request: SimulationRequest, result: PreviewResult,
+                 idempotency_key: str | None = None) -> tuple[dict, bool]:
         request_json = request.model_dump(mode="json")
         encoded = json.dumps(request_json, sort_keys=True, separators=(",", ":")).encode()
         request_hash = hashlib.sha256(encoded).hexdigest()
         digest = hashlib.sha256((result.engine_version + ":" + request_hash).encode()).hexdigest()
-        run_id = uuid5(RUN_NAMESPACE, digest)
-        result_json = result.model_dump(mode="json")
-        result_json["persisted"] = True
+        key = idempotency_key or digest
+        run_id = uuid5(RUN_NAMESPACE, key + ":" + digest)
+        stored_result = StoredResult.model_validate(result.model_dump(exclude={"mode", "persisted"}))
+        result_json = stored_result.model_dump(mode="json")
         with self.connect() as conn, conn.cursor() as cur:
             cur.execute("INSERT INTO impactlens.simulation_runs"
                         " (id,dataset_id,rule_set_id,component_id,idempotency_key,request_sha256,request_json,result_json,result_schema_version,engine_version)"
                         " VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (idempotency_key) DO NOTHING",
-                        (run_id, request.dataset_id, request.rule_set_id, request.component_id, digest, request_hash,
+                        (run_id, request.dataset_id, request.rule_set_id, request.component_id, key, request_hash,
                          Jsonb(request_json), Jsonb(result_json), result.schema_version, result.engine_version))
-            cur.execute("SELECT id,dataset_id,rule_set_id,request_json,result_json,created_at FROM impactlens.simulation_runs WHERE idempotency_key=%s", (digest,))
+            created = cur.rowcount == 1
+            cur.execute("SELECT id,dataset_id,rule_set_id,request_sha256,engine_version,request_json,result_json,created_at FROM impactlens.simulation_runs WHERE idempotency_key=%s", (key,))
             row = cur.fetchone()
             if row is None:
                 raise RuntimeError("Saved run could not be read")
-            return {"id": row["id"], "dataset_id": row["dataset_id"], "rule_set_id": row["rule_set_id"],
-                    "request": row["request_json"], "result": row["result_json"],
-                    "created_at": row["created_at"], "persisted": True}
+            if row["request_sha256"] != request_hash or row["engine_version"] != result.engine_version:
+                raise ValueError("Idempotency key already belongs to a different request or engine version")
+            saved = SavedRun(id=row["id"], dataset_id=row["dataset_id"], rule_set_id=row["rule_set_id"],
+                             request=SimulationRequest.model_validate(row["request_json"]),
+                             result=StoredResult.model_validate(row["result_json"]),
+                             created_at=row["created_at"])
+            return saved.model_dump(mode="json"), created
 
     def run(self, run_id: UUID) -> dict | None:
         with self.connect() as conn, conn.cursor() as cur:
             cur.execute("SELECT id,dataset_id,rule_set_id,request_json,result_json,created_at FROM impactlens.simulation_runs WHERE id=%s", (run_id,))
             row = cur.fetchone()
-            return None if row is None else {"id": row["id"], "dataset_id": row["dataset_id"],
-                                            "rule_set_id": row["rule_set_id"], "request": row["request_json"],
-                                            "result": row["result_json"], "created_at": row["created_at"],
-                                            "persisted": True}
+            if row is None:
+                return None
+            envelope = {"id": row["id"], "dataset_id": row["dataset_id"],
+                        "rule_set_id": row["rule_set_id"], "request": row["request_json"],
+                        "result": row["result_json"], "created_at": row["created_at"], "persisted": True}
+            return (SavedRun.model_validate(envelope).model_dump(mode="json")
+                    if row["result_json"].get("schema_version", 0) >= 3 else envelope)
 
     def practice_changes(self, dataset_id: UUID) -> list[dict]:
         with self.connect() as conn, conn.cursor() as cur:

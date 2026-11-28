@@ -41,9 +41,12 @@ def publish(path: Path, mapping_path: Path, admin_url: str) -> tuple[str, str, b
             cur.execute("SELECT id FROM impactlens.dataset_versions WHERE source_sha256=%s AND mapping_version=%s", (data.source_sha256, data.mapping_version))
             existing = cur.fetchone()
             if existing:
-                cur.execute("SELECT id FROM impactlens.rule_sets WHERE dataset_id=%s AND id=%s", (existing[0], rules_id))
-                if not cur.fetchone():
+                cur.execute("SELECT id,definition FROM impactlens.rule_sets WHERE dataset_id=%s AND id=%s", (existing[0], rules_id))
+                existing_rules = cur.fetchone()
+                if not existing_rules:
                     raise RuntimeError("Existing snapshot lacks expected rule set")
+                if existing_rules[1].get("mapping") != mapping:
+                    raise RuntimeError("Mapping contents changed without a mapping_version bump")
                 return str(existing[0]), rules_id, False
             cur.execute("INSERT INTO impactlens.dataset_versions (id,source_sha256,mapping_version,manifest) VALUES (%s,%s,%s,%s)", (dataset_id, data.source_sha256, data.mapping_version, Jsonb(manifest)))
             cur.executemany("INSERT INTO impactlens.components (dataset_id,id,name,domain,kind,criticality,attrs) VALUES (%s,%s,%s,%s,%s,%s,%s)", [

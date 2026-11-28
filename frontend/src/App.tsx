@@ -12,10 +12,26 @@ type Run = { id: string; request: { component_id: string }; result: { impacts: I
 type Setup = { persistence_ready: boolean; default_dataset_id: string | null; default_rule_set_id: string | null }
 type Gaps = { counts: { observed_pairs: number; declared_pairs: number; observed_undeclared: number; declared_not_seen_in_sample: number; unresolved_rows: number }; observed_undeclared: { provider_id: string; consumer_id: string; source_ids: string[] }[]; declared_not_seen_in_sample: { provider_id: string; consumer_id: string; edge_ids: string[] }[]; interpretation: string }
 
+class ApiError extends Error {
+  status: number
+  constructor(status: number, message: string) { super(message); this.status = status }
+}
+
+function describeError(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 503) return 'Database unavailable. Check the backend and Supabase connection, then retry.'
+    if (error.status === 404) return 'The requested snapshot or saved run was not found. Refresh the workspace.'
+    if (error.status === 409) return `This change cannot run under the selected rule set: ${error.message}`
+    if (error.status === 422) return `Check the change fields: ${error.message}`
+    return `Request failed (${error.status}): ${error.message}`
+  }
+  return 'Cannot reach the local API. Start the backend, then retry.'
+}
+
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const response = await fetch(`/api/v1${path}`, options)
   const data = await response.json()
-  if (!response.ok) throw new Error(data.detail || `Request failed (${response.status})`)
+  if (!response.ok) throw new ApiError(response.status, data.detail || 'Request failed')
   return data as T
 }
 
@@ -65,6 +81,7 @@ function App() {
   const [description, setDescription] = useState('')
   const [run, setRun] = useState<Run | null>(null)
   const [selectedImpact, setSelectedImpact] = useState('')
+  const [riskFilter, setRiskFilter] = useState('All')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [refresh, setRefresh] = useState(0)
@@ -74,7 +91,7 @@ function App() {
     api<Setup>('/setup').then(async s => {
       if (!active) return
       setSetup(s)
-      if (!s.persistence_ready || !s.default_dataset_id) { setError('Database or dataset is not ready'); return }
+      if (!s.persistence_ready || !s.default_dataset_id) { setError('Database or published dataset is not ready. Check Supabase configuration, then retry.'); return }
       const id = encodeURIComponent(s.default_dataset_id)
       const [g, p, evidence] = await Promise.all([api<Graph>(`/graph?dataset_id=${id}`), api<Practice[]>(`/practice-changes?dataset_id=${id}`), api<Gaps>(`/evidence-gaps?dataset_id=${id}`)])
       if (active) { setGraph(g); setPractice(p); setGaps(evidence); setComponent(current => current || g.components[0]?.id || '') }
@@ -83,7 +100,7 @@ function App() {
         const saved = await api<Run>(`/simulations/${savedId}`)
         if (active) { setRun(saved); setComponent(saved.request.component_id); setSelectedImpact(saved.result.impacts.find(i => i.classification !== 'root')?.component_id || saved.request.component_id) }
       }
-    }).catch(e => { if (active) setError(e instanceof Error ? e.message : 'Could not load workspace') })
+    }).catch(e => { if (active) setError(describeError(e)) })
     return () => { active = false }
   }, [refresh])
   const name = (id: string) => graph?.components.find(c => c.id === id)?.name || id
@@ -93,7 +110,7 @@ function App() {
     setComponent(item.component_id); setChangeType(item.payload.change.type)
     setContract(item.payload.change.contract_key || 'API')
     setDescription(item.payload.change.description || '')
-    setRun(null); setSelectedImpact(''); window.history.replaceState(null, '', window.location.pathname)
+    setRun(null); setSelectedImpact(''); setRiskFilter('All'); window.history.replaceState(null, '', window.location.pathname)
   }
   const simulate = async (event: React.FormEvent) => {
     event.preventDefault()
@@ -104,12 +121,13 @@ function App() {
         dataset_id: setup.default_dataset_id, rule_set_id: setup.default_rule_set_id, component_id: component,
         mode: 'exploratory', change: { type: changeType, contract_key: changeType === 'incompatible' ? contract : null, description: description || null },
       }) })
-      setRun(next); setSelectedImpact(next.result.impacts.find(i => i.classification !== 'root')?.component_id || component)
+      setRun(next); setRiskFilter('All'); setSelectedImpact(next.result.impacts.find(i => i.classification !== 'root')?.component_id || component)
       window.history.replaceState(null, '', `#run=${next.id}`)
-    } catch (e) { setError(e instanceof Error ? e.message : 'Simulation failed') }
+    } catch (e) { setError(describeError(e)) }
     finally { setBusy(false) }
   }
   const current = run?.result.impacts.find(i => i.component_id === selectedImpact)
+  const visibleImpacts = run?.result.impacts.filter(i => riskFilter === 'All' || i.risk_label === riskFilter) || []
   const witnessDetails = current?.risk_edge_path.map(id => graph?.dependencies.find(edge => edge.edge_id === id)).filter((edge): edge is Edge => Boolean(edge)) || []
   return <div className="workspace">
     <header className="topbar"><a className="brand" href="#main"><span className="brand-symbol">◉</span> ImpactLens</a><span className="workspace-label">PS-04 / Before It Breaks</span><span className="local-label">Pre-change simulation</span></header>
@@ -117,7 +135,7 @@ function App() {
       <section className="intro"><div><p className="eyebrow">IMPACTLENS / WORKSPACE</p><h1>See the impact before you change a component.</h1><p className="lede">Trace downstream exposure through the public dependency dataset.</p></div><button className="refresh" onClick={() => setRefresh(v => v + 1)}>Refresh ↻</button></section>
       <aside className="notice"><span className="notice-mark">i</span><div><strong>{setup?.persistence_ready ? 'Supabase snapshot ready' : 'Connecting to dataset'}</strong><p>Results are exploratory. Risk ordering and Schema-to-Data mapping still need organizer confirmation. Exposure does not guarantee an outage.</p></div><span className="status-badge">Benchmark disabled</span></aside>
       {setup?.persistence_ready && <p className="snapshot-meta">Dataset {setup.default_dataset_id} · Rule set {setup.default_rule_set_id} · Exploratory mode</p>}
-      {error && <div className="error" role="alert">{error}</div>}
+      {error && <div className="error" role="alert"><strong>Action needs attention</strong><p>{error}</p><button onClick={() => setRefresh(v => v + 1)}>Retry connection</button></div>}
       {!graph && !error && <p className="loading" role="status">Loading components and dependencies…</p>}
       {graph && <>
         <section className="metrics"><div className="metric"><strong>{graph.components.length}</strong><span>Components</span></div><div className="metric"><strong>{graph.dependencies.length}</strong><span>Dependencies</span></div><div className="metric"><strong>{practice.length}</strong><span>Practice changes</span></div><div className="metric"><strong>{run?.result.counts.affected_downstream ?? '—'}</strong><span>Downstream exposed</span></div></section>
@@ -132,7 +150,7 @@ function App() {
           </form></section>
           <section className="panel graph-panel"><div className="panel-heading"><div><p className="eyebrow">02 / TOPOLOGY</p><h2>Dependency graph</h2></div><span className="subtle-badge">Provider → consumer</span></div><GraphView graph={graph} run={run} selected={component} onSelect={id => { setComponent(id); setRun(null); window.history.replaceState(null, '', window.location.pathname) }} /><p className="muted">Select a node to change the starting component. Orange paths show result witnesses.</p></section>
         </div>
-        {run && <div className="results-grid"><section className="panel"><div className="panel-heading"><div><p className="eyebrow">03 / RESULTS</p><h2>Potentially affected components</h2></div><span className="success-badge">Saved run</span></div><p className="muted">{run.result.counts.direct} direct · {run.result.counts.indirect} indirect · root included in total</p><div className="result-table-wrap"><table><thead><tr><th>Component</th><th>Path</th><th>Risk label</th><th>Evidence gap</th></tr></thead><tbody>{run.result.impacts.map(i => <tr key={i.component_id} className={selectedImpact === i.component_id ? 'selected-row' : ''}><td><button className="row-button" onClick={() => setSelectedImpact(i.component_id)}>{name(i.component_id)}</button></td><td>{i.classification} · {i.minimum_depth} {i.minimum_depth === 1 ? 'hop' : 'hops'}</td><td><span className={`risk risk-${i.risk_label.toLowerCase()}`}>{i.risk_label}</span></td><td>{i.uncertainty_any ? 'Possible' : '—'}</td></tr>)}</tbody></table></div></section>
+        {run && <div className="results-grid"><section className="panel"><div className="panel-heading"><div><p className="eyebrow">03 / RESULTS</p><h2>Potentially affected components</h2></div><a className="export-link" href={`/api/v1/simulations/${run.id}/export.csv`}>Export exploratory CSV</a></div><p className="muted">Saved run · {run.result.counts.direct} direct · {run.result.counts.indirect} indirect · root included in total</p><div className="result-filter"><label>Show risk <select value={riskFilter} onChange={e => setRiskFilter(e.target.value)}>{['All', 'High', 'Degraded', 'Uncertain'].map(label => <option key={label}>{label}</option>)}</select></label><span>Visible {visibleImpacts.length} of {run.result.impacts.length}; analysis totals stay unchanged</span></div><div className="result-table-wrap"><table><thead><tr><th>Component</th><th>Path</th><th>Risk label</th><th>Evidence gap</th></tr></thead><tbody>{visibleImpacts.map(i => <tr key={i.component_id} className={selectedImpact === i.component_id ? 'selected-row' : ''}><td><button className="row-button" onClick={() => setSelectedImpact(i.component_id)}>{name(i.component_id)}</button></td><td>{i.classification} · {i.minimum_depth} {i.minimum_depth === 1 ? 'hop' : 'hops'}</td><td><span className={`risk risk-${i.risk_label.toLowerCase()}`}>{i.risk_label}</span></td><td>{i.uncertainty_any ? 'Possible' : '—'}</td></tr>)}</tbody></table>{visibleImpacts.length === 0 && <p className="empty-results">No components match this display filter.</p>}</div></section>
           <aside className="panel explanation"><p className="eyebrow">04 / WHY</p><h2>{current ? name(current.component_id) : 'Select a result'}</h2>{current && <><p>{current.reason}</p><dl><dt>Risk witness edge IDs</dt><dd>{current.risk_edge_path.join(' → ') || 'Changed root'}</dd><dt>Relationship details</dt><dd>{witnessDetails.length ? witnessDetails.map(e => <div key={e.edge_id} className="witness-detail">{e.edge_id}: {name(e.provider_id)} → {name(e.consumer_id)} · {e.dependency_kind} · {e.contract_key || 'missing scope'} · {e.evidence} · {e.origin}</div>) : 'Changed root'}</dd><dt>Source rows</dt><dd>{current.source_ids.join(', ') || 'Root change'}</dd><dt>Evidence strength</dt><dd>{current.evidence_strength}</dd><dt>Known-path risk</dt><dd>{current.known_risk || 'None established'}</dd><dt>Uncertainty on any path</dt><dd>{current.uncertainty_any ? 'Yes — inspect missing/inferred relationships' : 'No under mapped rules'}</dd><dt>Recommended check</dt><dd>{current.recommended_action}</dd></dl></>}{run.result.warnings.map(w => <p className="warning" key={w}>{w}</p>)}<details className="fingerprint"><summary>Run ID</summary><code>{run.id}</code></details></aside></div>}
         {gaps && <section className="panel evidence-panel"><div><p className="eyebrow">05 / EVIDENCE GAPS</p><h2>Declared relationships versus sampled telemetry</h2><p className="muted">{gaps.interpretation}</p></div><div><strong>{gaps.counts.observed_undeclared}</strong><span>Observed without declaration</span></div><div><strong>{gaps.counts.declared_not_seen_in_sample}</strong><span>Declared, not seen in sample</span></div>{gaps.declared_not_seen_in_sample.map(item => <p key={item.edge_ids.join(',')} className="gap-item">{name(item.provider_id)} → {name(item.consumer_id)} · {item.edge_ids.join(', ')}</p>)}{gaps.observed_undeclared.map(item => <p key={item.source_ids.join(',')} className="gap-item">Candidate: {name(item.provider_id)} → {name(item.consumer_id)} · {item.source_ids.length} observations</p>)}</section>}
         <footer><span>ImpactLens / deterministic change impact analysis</span><span>Rule preview, not official benchmark validation</span></footer>

@@ -34,6 +34,14 @@ def test_configured_secret_is_neither_exposed_nor_treated_as_verified():
         assert ready.json()["database"] == "configured_not_verified"
         for path in ("/api/v1/health/live", "/api/v1/health/ready", "/api/v1/setup", "/openapi.json"):
             assert secret not in client.get(path).text
+        failed = client.post("/api/v1/simulations", json={
+            "dataset_id": "00000000-0000-0000-0000-000000000001",
+            "rule_set_id": "00000000-0000-0000-0000-000000000002",
+            "component_id": "S001", "mode": "exploratory",
+            "change": {"type": "unavailable", "contract_key": None},
+        })
+        assert failed.status_code == 503
+        assert secret not in failed.text
 
 
 def test_missing_workbook_does_not_crash_liveness_or_expose_path(tmp_path):

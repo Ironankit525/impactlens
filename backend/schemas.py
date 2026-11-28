@@ -123,8 +123,8 @@ class Impact(Model):
 
 
 class PreviewResult(Model):
-    schema_version: int = 2
-    engine_version: str = "public-preview-0.4"
+    schema_version: int = 3
+    engine_version: str = "public-preview-0.5"
     rule_status: Literal["unverified"] = "unverified"
     mode: Literal["public_rule_preview"] = "public_rule_preview"
     persisted: Literal[False] = False
@@ -152,3 +152,18 @@ class PreviewResult(Model):
         if len(roots) != 1 or roots[0].component_id != self.component_id:
             raise ValueError("exactly one changed root is required")
         return self
+
+
+class StoredResult(PreviewResult):
+    mode: Literal["exploratory"] = "exploratory"
+    persisted: Literal[True] = True
+
+
+class SavedRun(Model):
+    id: UUID
+    dataset_id: UUID
+    rule_set_id: UUID
+    request: SimulationRequest
+    result: StoredResult
+    created_at: datetime
+    persisted: Literal[True] = True

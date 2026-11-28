@@ -97,3 +97,9 @@ th { position:sticky; top:0; background:#fff; color:#60796d; font-size:10px; tex
 .evidence-panel strong { font-size:25px; font-weight:550; }.evidence-panel span { font-size:10px; color:#62786d; }
 .gap-item { grid-column:1/-1; font-size:11px; color:#536f60; border-top:1px solid #e8eee9; padding-top:9px; }
 @media(max-width:700px){.evidence-panel{grid-template-columns:1fr 1fr;}.evidence-panel>div:first-child,.gap-item{grid-column:1/-1;}}
+.export-link { color:#226b56; font-size:11px; font-weight:650; white-space:nowrap; }
+.export-link:hover { text-decoration:underline; }
+.result-filter { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:16px; font-size:11px; color:#61766e; }
+.result-filter label { display:flex; align-items:center; gap:8px; white-space:nowrap; }.result-filter select { border:1px solid #ccdcd2; border-radius:5px; padding:6px; background:#fff; color:#24483c; }
+.empty-results { padding:22px; color:#697d70; font-size:12px; text-align:center; }
+@media(max-width:580px){.result-filter{align-items:flex-start; flex-direction:column;}}

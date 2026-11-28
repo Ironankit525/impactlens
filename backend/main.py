@@ -1,18 +1,23 @@
 """Local-first impact simulation API backed by a private Supabase snapshot."""
 
+import csv
 import logging
+import re
 from contextlib import asynccontextmanager
+from io import StringIO
 from uuid import UUID
 
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.responses import Response as FastAPIResponse
+from fastapi.staticfiles import StaticFiles
 
 from backend.engine.policy import preview
 from backend.repository import Repository
-from backend.schemas import SimulationRequest
-from backend.settings import Settings
+from backend.schemas import SavedRun, SimulationRequest
+from backend.settings import ROOT, Settings
 from scripts.validate_workbook import inspect
 
 logger = logging.getLogger(__name__)
@@ -43,6 +48,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             app.state.workbook = None
             app.state.workbook_error = "Workbook validation failed; run the local validation command."
         yield
+        if repo is not None:
+            repo.close()
 
     app = FastAPI(title="ImpactLens", version="0.1.0", lifespan=lifespan)
     app.add_middleware(CORSMiddleware, allow_origins=config.allowed_origins,
@@ -120,16 +127,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         except psycopg.Error as exc:
             database_error(exc)
 
-    @app.post("/api/v1/simulations")
-    def simulate(request: SimulationRequest):
+    @app.post("/api/v1/simulations", response_model=SavedRun)
+    def simulate(request: SimulationRequest, response: Response,
+                 idempotency_key: str | None = Header(default=None, alias="Idempotency-Key")):
         repository = require_repo()
+        if idempotency_key is not None and not re.fullmatch(r"[A-Za-z0-9_.:-]{8,128}", idempotency_key):
+            raise HTTPException(422, "Idempotency-Key must be 8–128 safe characters")
         try:
             repository.validate_ruleset(request)
             graph = repository.graph(request.dataset_id)
             if request.component_id not in graph:
                 raise HTTPException(404, "Component not found in dataset")
             result = preview(graph, request.component_id, request.change)
-            return repository.save_run(request, result)
+            saved, created = repository.save_run(request, result, idempotency_key)
+            response.status_code = 201 if created else 200
+            return saved
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from None
         except ValueError as exc:
@@ -146,6 +158,34 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             return result
         except psycopg.Error as exc:
             database_error(exc)
+
+    @app.get("/api/v1/simulations/{run_id}/export.csv")
+    def export_simulation(run_id: UUID):
+        try:
+            saved = require_repo().run(run_id)
+            if saved is None:
+                raise HTTPException(404, "Simulation not found")
+            out = StringIO()
+            writer = csv.writer(out)
+            writer.writerow(("run_id", "dataset_id", "rule_set_id", "mode", "rule_status",
+                             "component_id", "risk_label", "classification", "minimum_depth",
+                             "uncertainty_any", "evidence_strength", "risk_edge_path", "source_ids"))
+            for impact in saved["result"]["impacts"]:
+                writer.writerow((str(saved["id"]), str(saved["dataset_id"]), str(saved["rule_set_id"]),
+                                 "exploratory", saved["result"]["rule_status"], impact["component_id"],
+                                 impact["risk_label"], impact["classification"], impact["minimum_depth"],
+                                 impact["uncertainty_any"], impact.get("evidence_strength", ""),
+                                 ";".join(impact["risk_edge_path"]), ";".join(impact["source_ids"])))
+            return FastAPIResponse(out.getvalue(), media_type="text/csv", headers={
+                "Content-Disposition": f'attachment; filename="impactlens-exploratory-{run_id}.csv"',
+                "X-ImpactLens-Rule-Status": "unverified",
+            })
+        except psycopg.Error as exc:
+            database_error(exc)
+
+    built_frontend = ROOT / "frontend" / "dist"
+    if (built_frontend / "index.html").is_file():
+        app.mount("/", StaticFiles(directory=built_frontend, html=True), name="frontend")
 
     return app
 
