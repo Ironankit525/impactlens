@@ -2,6 +2,10 @@
 
 This file records reproducible technical evidence. Current task status and next actions live only in [PROJECT.md](../PROJECT.md).
 
+## Engine edge-case acceptance — 28 November 2026, 16:30 IST
+
+TEST-01 combines the public-rule preview checks in `backend/tests/test_graph_policy.py` with the separate illustrative engine checks in `backend/tests/test_exploratory_analysis.py`. Directed provider-to-consumer traversal, parallel edge preservation, incompatible first-hop contract filtering, cycles and self-loops, excluded structural shortcuts, longer stronger paths, unknown coupling, deterministic shuffled input and all 36 public practice changes were checked. Two added illustrative cases verify that an API-incompatible change excludes a parallel Data edge and never propagates in reverse, and that a diamond preserves HIGH possible versus MEDIUM known consequence with its distinct witnesses. Focused engine suite: 35 passed. Full application suite: 62 passed; Ruff clean. These tests establish implementation invariants, not official benchmark accuracy.
+
 ## Historical browser integration — 28 November 2026, 16:25 IST
 
 The UI previously loaded the default graph before resolving a saved-run hash, so an older run could be displayed with newer component names. It now fetches the run first, then loads graph, practice changes and evidence gaps using the run's pinned dataset ID; subsequent submissions use the run's pinned rule-set ID. In Safari, opening a saved run from the second snapshot displayed its distinct dataset/rule IDs and the changed name `Snapshot isolation fixture component (S001)`. Selecting that component and submitting a change created a run under the same historical dataset. Reloading the new run restored the historical dataset, component name, result table and explanation. This verifies the browser's source-to-action path for a controlled older snapshot. The illustrative endpoint remains separate and unsaved.

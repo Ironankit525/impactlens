@@ -42,6 +42,30 @@ def test_known_soft_and_unknown_hard_paths_keep_separate_consequences():
     assert result.policy_id == "illustrative-v1" and result.rule_status == "unverified"
 
 
+def test_direction_and_parallel_contracts_for_incompatible_change():
+    edges = [edge("api", "A", "B", contract="API"),
+             edge("data", "A", "B", "soft", contract="Data"),
+             edge("later", "B", "C", contract="Event")]
+    impacts, _ = rows(edges, change=Change(type="incompatible", contract_key="API"))
+    assert set(impacts) == {"B", "C"}
+    assert impacts["B"].possible_edge_path == ("api",)
+    assert impacts["C"].possible_edge_path == ("api", "later")
+    assert impacts["C"].classification == "indirect"
+    reverse, _ = rows(edges, root="B")
+    assert set(reverse) == {"C"}  # No impact travels consumer-to-provider.
+
+
+def test_diamond_keeps_known_and_uncertain_consequences_separate():
+    impacts, _ = rows([edge("ab", "A", "B"), edge("bd", "B", "D", "soft"),
+                       edge("ac", "A", "C"), edge("cd", "C", "D", "unknown", "Inferred")])
+    item = impacts["D"]
+    assert item.minimum_depth == 2 and item.structural_depth == 2
+    assert item.possible_risk == "HIGH" and item.known_risk == "MEDIUM"
+    assert item.possible_edge_path == item.uncertain_edge_path == ("ac", "cd")
+    assert item.known_edge_path == ("ab", "bd")
+    assert item.evidence_strength == "WEAK" and item.uncertainty_any
+
+
 @pytest.mark.parametrize("scope", [None, "", "*"])
 def test_missing_first_hop_scope_is_possible_but_explicit_mismatch_excluded(scope):
     change = Change(type="incompatible", contract_key="API")
