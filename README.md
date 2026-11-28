@@ -22,7 +22,7 @@ In a second terminal:
 npm --prefix frontend run dev
 ```
 
-Open http://127.0.0.1:5173/. The UI loads the published dataset, offers manual or workbook practice changes, runs a saved exploratory simulation, and highlights witness paths. Open a saved run using `#run=<run UUID>`.
+Open http://127.0.0.1:5173/. The UI loads the published dataset, offers manual or workbook practice changes, runs a saved exploratory simulation, and highlights witness paths. Open a saved run using `#run=<run UUID>`; it loads that run's pinned snapshot and rule set, including historical component names.
 
 For a one-process local demo, run `npm --prefix frontend run build`, start only the backend, then open http://127.0.0.1:8000/. FastAPI serves the built UI and API on the same loopback origin.
 
@@ -40,6 +40,7 @@ Set `DEFAULT_DATASET_ID` and `DEFAULT_RULE_SET_ID` in `.env` to the IDs printed 
 - `GET /api/v1/health/live` and `/health/ready`: process and actual database/dataset readiness.
 - `GET /api/v1/setup`, `/datasets`, `/rulesets?dataset_id=…`, `/graph?dataset_id=…`, `/practice-changes?dataset_id=…`, `/evidence-gaps?dataset_id=…`: input data, source audit, and telemetry review candidates.
 - `POST /api/v1/simulations`: `{dataset_id, rule_set_id, component_id, mode: "exploratory", change: {type, contract_key, description}}`. First save returns 201; replay returns 200. Optional `Idempotency-Key` rejects reuse with different input (409).
+- `POST /api/v1/illustrative-preview`: `{dataset_id, component_id, change}`. Returns a separate **unsaved** `illustrative-v1` analysis with possible and known consequence, uncertainty and witness paths. It is an engineering preview, not the public R1–R6 result or a benchmark submission.
 - `GET /api/v1/simulations/{id}`: retrieve an immutable saved result.
 - `GET /api/v1/simulations/{id}/export.csv`: export pinned exploratory pairs with `rule_status=unverified` in every row; this is not an official benchmark submission.
 
@@ -60,4 +61,4 @@ For an opt-in live dataset-version isolation check, run `.venv/bin/python -m scr
 
 Use `.venv/bin/python -m scripts.benchmark --runs 10 --output work/validation/latency.json` to measure pure graph computation and saved-run API replay against the live database. On this machine, a 4-connection pool measured 0.49 s p50 / 0.71 s p95 for the live API replay; this is local engineering evidence, not an official score.
 
-Known limits: the user-approved working R5 order and first-hop Schema-incompatible-to-Data mapping still need organizer confirmation. The preview records an uncertain alternative witness separately from the displayed consequence, but the dedicated possible-risk/confidence engine is pending. The rule set remains unverified; no held-out answer file was used. The current UI/API are local-demo scope; hosted authentication, benchmark export, and full browser acceptance are pending.
+Known limits: the user-approved working R5 order and first-hop Schema-incompatible-to-Data mapping still need organizer confirmation. The public preview records an uncertain alternative witness separately from its displayed consequence. A separate illustrative endpoint now reports possible and known consequence; provenance/freshness confidence derivation remains pending. Both policies remain unverified; no held-out answer file was used. The current UI/API are local-demo scope; hosted authentication, benchmark export, and full browser acceptance are pending.

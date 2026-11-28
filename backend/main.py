@@ -14,9 +14,10 @@ from fastapi.responses import JSONResponse
 from fastapi.responses import Response as FastAPIResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend.engine.analyse import ExploratoryPreview, analyse
 from backend.engine.policy import preview
 from backend.repository import Repository
-from backend.schemas import SavedRun, SimulationRequest
+from backend.schemas import IllustrativeRequest, SavedRun, SimulationRequest
 from backend.settings import ROOT, Settings
 from scripts.validate_workbook import inspect
 
@@ -122,6 +123,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def gaps(dataset_id: UUID):
         try:
             return require_repo().evidence_gaps(dataset_id)
+        except LookupError as exc:
+            raise HTTPException(404, str(exc)) from None
+        except psycopg.Error as exc:
+            database_error(exc)
+
+    @app.post("/api/v1/illustrative-preview", response_model=ExploratoryPreview)
+    def illustrative_preview(request: IllustrativeRequest):
+        """Unsaved possible/known consequence preview under illustrative-v1 only."""
+        try:
+            graph = require_repo().graph(request.dataset_id)
+            if request.component_id not in graph:
+                raise HTTPException(404, "Component not found in dataset")
+            result = analyse(graph, request.component_id, request.change)
+            return ExploratoryPreview(dataset_id=request.dataset_id, analysis=result)
         except LookupError as exc:
             raise HTTPException(404, str(exc)) from None
         except psycopg.Error as exc:

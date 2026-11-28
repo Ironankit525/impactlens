@@ -2,16 +2,24 @@
   "id": "illustrative-v1",
   "mode": "exploratory",
   "status": "unverified",
+  "supported_change_types": ["unavailable", "incompatible"],
   "labels_strongest_first": ["HIGH", "MEDIUM", "LOW"],
   "unavailable_or_incompatible_seed": "HIGH",
-  "compatible_seed": "LOW",
+  "compatible_seed": "not supported by the current change contract",
   "transitions": {
     "hard": "retain consequence",
     "soft": "cap consequence at MEDIUM",
     "unknown": "retain possible consequence and mark semantic uncertainty"
   },
+  "internal_rule_ids": {
+    "ILL-01": "provider-to-consumer exposure",
+    "ILL-02": "first-hop contract selection for incompatible changes",
+    "ILL-03": "hard/soft/unknown consequence transition",
+    "ILL-04": "strongest possible and known path aggregation",
+    "ILL-05": "source-backed ordinal evidence, separate from consequence"
+  },
   "missing_scope": null,
   "root_included": false,
   "evidence_order": ["UNKNOWN", "WEAK", "MEDIUM", "STRONG"],
-  "implementation": "Reference only in work/blueprint/design_check.py; application integration remains POL-02. Never substitute for public rules."
+  "implementation": "Pure bounded-state engine in backend/engine/analyse.py; unsaved POST /api/v1/illustrative-preview. Legacy reference remains in work/blueprint/design_check.py. Never substitute for public rules."
 }

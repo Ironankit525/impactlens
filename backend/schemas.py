@@ -105,6 +105,14 @@ class SimulationRequest(Model):
     change: Change
 
 
+class IllustrativeRequest(Model):
+    """Separate, unsaved engineering preview; never a benchmark request."""
+
+    dataset_id: UUID
+    component_id: Identifier
+    change: Change
+
+
 class Impact(Model):
     component_id: Identifier
     risk_label: Risk

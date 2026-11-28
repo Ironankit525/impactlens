@@ -24,6 +24,11 @@ def test_local_startup_and_honest_readiness():
         assert setup["benchmark_enabled"] is False
         assert setup["persistence_ready"] is False
         assert client.post("/api/v1/simulations", json={}).status_code == 422
+        assert client.post("/api/v1/illustrative-preview", json={}).status_code == 422
+        assert client.post("/api/v1/illustrative-preview", json={
+            "dataset_id": "00000000-0000-0000-0000-000000000001",
+            "component_id": "S001", "change": {"type": "unavailable"},
+        }).status_code == 503
 
 
 def test_configured_secret_is_neither_exposed_nor_treated_as_verified():
