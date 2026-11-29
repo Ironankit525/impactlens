@@ -4,6 +4,16 @@
 
 Last updated: **29 November 2026, local technical release accepted**. Project root is `/Users/ankit/Desktop/24`.
 
+### GitHub scan form — Completed
+
+Centered the GitHub form, widened the URL field and aligned the 58px controls. Narrow screens stack the scan button below the field. Safari desktop showed the centered layout and successfully scanned pallets/itsdangerous with 15 files and 32 imports. Build, lint, frontend tests and project checks passed.
+
+### GitHub dependency tracking — Completed
+
+Scoped follow-up on `codex/github-dependency-tracking`, based on main at `4273e59`. Build public repository scans, source-backed in-repo import edges, an interactive file impact view and comparison between scans. Verify API errors, change traversal, the existing application suites and a public-repo smoke test. The established 36-task release register applies to the workbook release.
+
+Scan endpoint and GitHub workspace implemented. Local API smoke scanned Ironankit525/impactlens at 4273e59 and returned 30 files, 50 imports and no parser failures. Safari traced ImpactGraph.tsx to App.tsx (direct) and main.tsx (indirect) and showed source lines. Refreshing the same commit reported no changes. Tests cover added, modified and removed files and prior-commit traversal. The 75 backend tests, three frontend tests, 18 reference checks, lint, build, live Supabase smoke and snapshot isolation passed. The branch is available locally for review. The GitHub workspace uses public default-branch snapshots and has no database dependency.
+
 ### Vercel configuration — Completed
 
 Replaced vercel.md with root vercel.json, registered `backend.main:app` in pyproject.toml, and added .vercelignore to limit uploads to app inputs. The configured build command succeeded in a clean temporary copy using the upload scope. FastAPI served the landing page, workspace, compiled JavaScript and health API. The bundled workbook passed startup validation. Hosted Vercel and Supabase readiness checks remain pending. The local changes were left unstaged. Release register totals are 34/36 accepted.
