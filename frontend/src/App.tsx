@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ImpactGraph from './ImpactGraph'
+import GitHubWorkspace from './GitHubWorkspace'
 import './App.css'
 
 type Component = { id: string; name: string }
@@ -36,7 +37,7 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 
-function App() {
+function SimulationWorkspace() {
   const [setup, setSetup] = useState<Setup | null>(null)
   const [activeSnapshot, setActiveSnapshot] = useState<{ datasetId: string; ruleSetId: string } | null>(null)
   const [graph, setGraph] = useState<Graph | null>(null)
@@ -110,10 +111,7 @@ function App() {
   const current = run?.result.impacts.find(i => i.component_id === selectedImpact)
   const visibleImpacts = run?.result.impacts.filter(i => riskFilter === 'All' || i.risk_label === riskFilter) || []
   const witnessDetails = current?.risk_edge_path.map(id => graph?.dependencies.find(edge => edge.edge_id === id)).filter((edge): edge is Edge => Boolean(edge)) || []
-  return <div className="workspace">
-    <a className="skip-link" href="#main">Skip to analysis</a>
-    <header className="topbar"><a className="brand" href="/" aria-label="ImpactLens home"><svg className="brand-symbol" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#ff5a0a"/><path d="M30 30L39 39" stroke="#1f2126" strokeWidth="5.5" strokeLinecap="round"/><circle cx="21" cy="21" r="13.5" fill="#1f2126" stroke="#fff" strokeWidth="2.5"/><path d="M15 22L23 15M15 22L26 26" stroke="#fff" strokeWidth="1.8"/><circle cx="15" cy="22" r="3.4" fill="#ff5a0a"/><circle cx="23" cy="15" r="2.6" fill="#fff"/><circle cx="26" cy="26" r="2.6" fill="#fff"/></svg><span>Impact<em>Lens</em></span></a><nav className="workspace-nav" aria-label="Main navigation"><a href="/">Overview</a><a href="/workspace.html" aria-current="page">Workspace</a></nav><span className="local-label"><span /> Pre-change simulation</span></header>
-    <main id="main">
+  return <main id="main">
       <section className="intro"><div><p className="eyebrow">PS-04 / BEFORE IT BREAKS</p><h1>One change.<br /><span>The whole picture.</span></h1><p className="lede">Trace the dependencies. Understand the exposure. Know what to test next.</p></div><div className="intro-aside"><span className="workspace-kicker">ANALYSIS WORKSPACE / 01</span><p>Every path has a reason.<br />Every result has its evidence.</p><button className="refresh" onClick={reload}>Refresh dataset <span>↻</span></button></div></section>
       {graph && activeSnapshot && (
         <aside className="dataset-status">
@@ -147,7 +145,14 @@ function App() {
         {gaps && <section className="panel evidence-panel"><div><p className="eyebrow">05 / EVIDENCE GAPS</p><h2>Declared relationships versus sampled telemetry</h2><p className="muted">{gaps.interpretation}</p></div><div><strong>{gaps.counts.observed_undeclared}</strong><span>Observed without declaration</span></div><div><strong>{gaps.counts.declared_not_seen_in_sample}</strong><span>Declared, not seen in sample</span></div>{gaps.declared_not_seen_in_sample.map(item => <p key={item.edge_ids.join(',')} className="gap-item">{name(item.provider_id)} → {name(item.consumer_id)} · {item.edge_ids.join(', ')}</p>)}{gaps.observed_undeclared.map(item => <p key={item.source_ids.join(',')} className="gap-item">Candidate: {name(item.provider_id)} → {name(item.consumer_id)} · {item.source_ids.length} observations</p>)}</section>}
         <footer><span>ImpactLens / deterministic change impact analysis</span><span>Rule preview, not official benchmark validation</span></footer>
       </>}
-    </main>
+  </main>
+}
+
+export default function App() {
+  const github = new URLSearchParams(window.location.search).get('mode') === 'github'
+  return <div className="workspace">
+    <a className="skip-link" href="#main">Skip to analysis</a>
+    <header className="topbar"><a className="brand" href="/" aria-label="ImpactLens home"><svg className="brand-symbol" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="#ff5a0a"/><path d="M30 30L39 39" stroke="#1f2126" strokeWidth="5.5" strokeLinecap="round"/><circle cx="21" cy="21" r="13.5" fill="#1f2126" stroke="#fff" strokeWidth="2.5"/><path d="M15 22L23 15M15 22L26 26" stroke="#fff" strokeWidth="1.8"/><circle cx="15" cy="22" r="3.4" fill="#ff5a0a"/><circle cx="23" cy="15" r="2.6" fill="#fff"/><circle cx="26" cy="26" r="2.6" fill="#fff"/></svg><span>Impact<em>Lens</em></span></a><nav className="workspace-nav" aria-label="Main navigation"><a href="/">Overview</a><a href="/workspace.html" aria-current={github ? undefined : 'page'}>Workspace</a><a href="/workspace.html?mode=github" aria-current={github ? 'page' : undefined}>GitHub</a></nav><span className="local-label"><span /> {github ? 'Source import analysis' : 'Pre-change simulation'}</span></header>
+    {github ? <GitHubWorkspace /> : <SimulationWorkspace />}
   </div>
 }
-export default App

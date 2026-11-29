@@ -16,6 +16,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.engine.analyse import ExploratoryPreview, analyse
 from backend.engine.policy import preview
+from backend.github_scan import GitHubScanRequest, RepositoryScan, ScanError, scan_github
 from backend.repository import Repository
 from backend.schemas import IllustrativeRequest, SavedRun, SimulationRequest
 from backend.settings import ROOT, Settings
@@ -71,6 +72,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/api/v1/health/live")
     def live():
         return {"status": "alive", "service": "ImpactLens"}
+
+    @app.post("/api/v1/github/scan", response_model=RepositoryScan)
+    def github_scan(request: GitHubScanRequest):
+        try:
+            return scan_github(request.url)
+        except ScanError as exc:
+            raise HTTPException(exc.status, str(exc)) from None
 
     @app.get("/api/v1/health/ready")
     def ready():

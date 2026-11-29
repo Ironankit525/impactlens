@@ -41,9 +41,18 @@ Set `DEFAULT_DATASET_ID` and `DEFAULT_RULE_SET_ID` in `.env` to the IDs printed 
 
 This repository is packaged and accepted as a **local hackathon demo**. It has no hosted authentication layer. Do not bind it to a public interface or deploy it externally without adding an access gate, rate/body limits at the edge, managed secrets and a rotated Supabase admin password. The API rejects analysis snapshots above 5,000 nodes or 20,000 edges; these defaults are configurable through `.env`.
 
+## GitHub dependency analysis
+
+Open **Workspace → GitHub** and paste a public repository URL such as `https://github.com/Ironankit525/impactlens`. Select **Scan repository**, choose a file and click **Trace file impact**. Follow the arrows from the imported file to its importers, or use the results table to open the exact import line at the scanned commit.
+
+After pushing a change to the repository's default branch, select **Refresh and compare** in the same tab. ImpactLens compares the two commit snapshots and traces files downstream of added, modified or removed source files. Use **View commit → Previous commit** to inspect consumers of a removed file.
+
+The scanner parses Python imports and relative JavaScript/TypeScript imports, including re-exports and literal `import()` and `require()` calls. It resolves common file and index paths plus Python packages at the root and under `src`. Coverage is limited to supported source files and resolvable imports. Custom aliases, runtime calls, dependency manifests, private repositories and unpushed edits are outside this version. Scans use the public GitHub API and can hit its rate limits. The scanner rejects archives above 12 MiB, individual source files above 256 KiB or repositories above 240 supported files and reports files it could not parse. Comparison history lives in the browser tab. No Supabase configuration is needed for this workspace.
+
 ## API
 
 - `GET /api/v1/health/live` and `/health/ready`: process and actual database/dataset readiness.
+- `POST /api/v1/github/scan` accepts `{"url":"https://github.com/OWNER/REPOSITORY"}` and returns the scanned commit, file fingerprints and import locations.
 - `GET /api/v1/setup`, `/datasets`, `/rulesets?dataset_id=…`, `/graph?dataset_id=…`, `/practice-changes?dataset_id=…`, `/evidence-gaps?dataset_id=…`: input data, source audit, and telemetry review candidates.
 - `POST /api/v1/simulations`: `{dataset_id, rule_set_id, component_id, mode: "exploratory", change: {type, contract_key, description}}`. First save returns 201; replay returns 200. Optional `Idempotency-Key` rejects reuse with different input (409).
 - `POST /api/v1/illustrative-preview`: `{dataset_id, component_id, change}`. Returns a separate **unsaved** `illustrative-v1` analysis with possible and known consequence, uncertainty and witness paths. It is an engineering preview, not the public R1–R6 result or a benchmark submission.
@@ -56,6 +65,7 @@ Use the interactive FastAPI docs at http://127.0.0.1:8000/docs for exact field s
 
 ```sh
 .venv/bin/python -m pytest -q
+npm --prefix frontend test
 .venv/bin/python -m scripts.smoke_supabase
 .venv/bin/python -m scripts.validate_workbook --output work/validation/workbook_audit.json
 npm --prefix frontend run build
