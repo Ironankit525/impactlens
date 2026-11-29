@@ -4,6 +4,10 @@
 
 Last updated: **29 November 2026, local technical release accepted**. Project root is `/Users/ankit/Desktop/24`.
 
+### Vercel configuration — Completed
+
+Replaced vercel.md with root vercel.json, registered `backend.main:app` in pyproject.toml, and added .vercelignore to limit uploads to app inputs. The configured build command succeeded in a clean temporary copy using the upload scope. FastAPI served the landing page, workspace, compiled JavaScript and health API. The bundled workbook passed startup validation. Hosted Vercel and Supabase readiness checks remain pending. The local changes were left unstaged. Release register totals are 34/36 accepted.
+
 ### Solo demo script — Completed
 
 Created `docs/solo-demo.md` under REL-03 and linked it from README. It gives one presenter exact controls, expected output and spoken lines for a 4:45 run using CH001, CH003 and CH009. Includes preparation, saved-run fallbacks, timing recovery and an unseen-input answer. The 403 spoken words leave time for clicks and scrolling. All three example counts, labels, witnesses and source rows matched the current workbook engine. Local links, project consistency and diff checks passed. The team rehearsal in FINAL-02 remains open; accepted task totals stay 34/36.
