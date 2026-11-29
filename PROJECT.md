@@ -4,6 +4,10 @@
 
 Last updated: **29 November 2026, local technical release accepted**. Project root is `/Users/ankit/Desktop/24`.
 
+### Solo demo script — Completed
+
+Created `docs/solo-demo.md` under REL-03 and linked it from README. It gives one presenter exact controls, expected output and spoken lines for a 4:45 run using CH001, CH003 and CH009. Includes preparation, saved-run fallbacks, timing recovery and an unseen-input answer. The 403 spoken words leave time for clicks and scrolling. All three example counts, labels, witnesses and source rows matched the current workbook engine. Local links, project consistency and diff checks passed. The team rehearsal in FINAL-02 remains open; accepted task totals stay 34/36.
+
 ### Graph click behavior — Completed
 
 UI-02 follow-up: graph node clicks no longer clear a saved run. Exposed nodes select the existing explanation; a full-graph node without an impact keeps the result. Before a run, node clicks update the proposed component. Root class changes are applied to the existing Cytoscape instance without recreating its layout or zoom. The Changed component form remains the action that starts a new proposal. Updated the graph hint and guide.md. Production build, lint, project check and diff check passed. In Safari, a scripted Cytoscape root click changed the Why heading to billing-queue while the saved URL and result table stayed present. The Safari canvas capture was blank in this window, so native coordinate click and pixel-level viewport preservation were not established in this pass. Current release totals remain 34/36 accepted.
@@ -79,7 +83,7 @@ The clean retry used available CPython 3.12.12 because the machine's uv installa
 - **Public workbook:** present and unchanged. Measured 60 components, 107 dependencies, 600 telemetry rows, 36 practice changes, 6 rules, 819 source records. Exact mapping in `config/workbook_mapping.json` supersedes PDF assumptions.
 - **Final project interpretations:** R5 uses `High > Degraded > Uncertain` for the displayed supported consequence while retaining uncertainty separately; R2 maps `Schema incompatible` to `Data` on the first hop. The user directed the project to use these ideal interpretations. Benchmark remains disabled only because no official answer-key/expected-output validation is available.
 - **In Progress:** FINAL-02 awaits the three-person rehearsal. FINAL-03 awaits the rehearsal and event submission details.
-- **Git:** current checkout is on main and contains local release changes. No remote push or external submission was performed.
+- **Git:** current checkout is on `main` and synced to `origin/main` (`https://github.com/Ironankit525/impactlens.git`). No external event submission was performed.
 - **Current task owner:** team members own the final timed rehearsal and credential rotation; the organizers own only the submission destination and any official scoring/expected-output release.
 - **Exact next action:** the team adds its names to docs/submission.md, rotates the exposed admin password, rehearses docs/demo.md and completes the event submission.
 - **Startup/recovery:** follow `README.md` and `docs/demo.md`. Use the ignored `.env` already present; never print or commit it. Readiness queries the live database and selected snapshot. The prior local server may need restarting. Keep both processes loopback-only until hosted access controls are added. The Supabase admin password was exposed in chat: user must rotate it and update `IMPORT_DATABASE_URL` directly in `.env` before sharing/deploying.
@@ -489,7 +493,7 @@ Ask the user before a **major unapproved architecture/scope change** (e.g. datab
 - **Useful code:** `backend/ingest.py` parser, `backend/publish.py` publisher, `backend/repository.py` gateway, `backend/engine/`, `backend/main.py`, `frontend/src/App.tsx`, `frontend/src/ImpactGraph.tsx`, `scripts/check_project.py`, and `docs/{evaluation,demo,submission}.md`.
 - **Verification/recovery:** see docs/evaluation.md for the latest v2 checks. The running release is http://127.0.0.1:8014/. README.md documents a fresh startup on port 8000. Use scripts/check_project.py to validate the register.
 - **Secrets/security:** ignored `.env` contains URLs and selected IDs. Never print or commit credentials. The user must rotate the pasted Supabase admin password and replace `IMPORT_DATABASE_URL` in `.env` before sharing/deployment. Keep loopback binding until hosted authentication/access controls are built.
-- **Git:** current checkout is on main and contains local release changes. No remote push or external submission was performed.
+- **Git:** current checkout is on `main` and synced to `origin/main` (`https://github.com/Ironankit525/impactlens.git`). No external event submission was performed.
 
 ## 10. Development history
 

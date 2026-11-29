@@ -5,7 +5,7 @@ ImpactLens is a local-first PS-04 pre-change impact simulator. It imports the pu
 Read [PROJECT.md](PROJECT.md) for the current task register and handover. The team plan is three members and 22 build hours.
 Current architecture, timed walkthrough and release checklist are in [docs/architecture.md](docs/architecture.md), [docs/demo.md](docs/demo.md) and [docs/submission.md](docs/submission.md).
 
-For a screen-by-screen walkthrough, annotated cases and an eight-minute presenter script, open the [illustrated project guide](guide.md).
+For a screen-by-screen walkthrough and annotated cases, open the [illustrated project guide](guide.md). A single presenter can use the [five-minute demo script](docs/solo-demo.md).
 
 ## Start the project
 
